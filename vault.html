@@ -1,0 +1,4469 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none';">
+  <title>Vault</title>
+  <style>
+    :root,
+    html.dark {
+      color-scheme: dark;
+      --bg: #14161A;
+      --bg-dim: #0F1114;
+      --surface: #1C1F25;
+      --surface-low: #181B20;
+      --surface-lowest: #101216;
+      --surface-high: #23272F;
+      --surface-highest: #2B303A;
+      --border: #2A2F3A;
+      --border-strong: #3A4150;
+      --text: #E6E8EE;
+      --text-muted: #9CA3B0;
+      --text-subtle: #8C94A3;
+      --accent: #5B9CFF;
+      --accent-ring: #5B9CFF;
+      --accent-ring-soft: rgba(91, 156, 255, 0.26);
+      --on-accent: #001B3E;
+      --accent-soft: rgba(91, 156, 255, 0.14);
+      --success: #4AE176;
+      --success-bg: rgba(13, 56, 28, 0.7);
+      --success-border: rgba(74, 225, 118, 0.35);
+      --success-text: #4AE176;
+      --warning: #FFB95F;
+      --warning-bg: rgba(71, 42, 0, 0.55);
+      --warning-border: rgba(255, 185, 95, 0.35);
+      --warning-text: #FFDDB8;
+      --error: #FF8982;
+      --error-bg: #5C1418;
+      --error-border: rgba(255, 137, 130, 0.4);
+      --error-text: #FFDAD7;
+      --scrim: rgba(10, 12, 16, 0.8);
+    }
+
+    html.light {
+      color-scheme: light;
+      --bg: #F6F7FA;
+      --bg-dim: #D9D9DF;
+      --surface: #FFFFFF;
+      --surface-low: #F0F2F7;
+      --surface-lowest: #FFFFFF;
+      --surface-high: #E8EBF2;
+      --surface-highest: #DFE3EC;
+      --border: #D0D5E0;
+      --border-strong: #B0B8C7;
+      --text: #1A1C20;
+      --text-muted: #414752;
+      --text-subtle: #555C69;
+      --accent: #005DB8;
+      --accent-ring: #5B9CFF;
+      --accent-ring-soft: rgba(91, 156, 255, 0.3);
+      --on-accent: #FFFFFF;
+      --accent-soft: rgba(0, 93, 184, 0.1);
+      --success: #006E2F;
+      --success-bg: #DCFCE7;
+      --success-border: rgba(0, 110, 47, 0.3);
+      --success-text: #006E2F;
+      --warning: #855300;
+      --warning-bg: #FFF1DF;
+      --warning-border: rgba(133, 83, 0, 0.3);
+      --warning-text: #2A1700;
+      --error: #B91A24;
+      --error-bg: #FFDAD7;
+      --error-border: rgba(185, 26, 36, 0.32);
+      --error-text: #930013;
+      --scrim: rgba(15, 17, 20, 0.55);
+    }
+
+    :root {
+      --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "Source Code Pro", ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sp-1: 4px;
+      --sp-2: 8px;
+      --sp-3: 12px;
+      --sp-4: 16px;
+      --sp-6: 24px;
+      --sp-8: 32px;
+      --r-sm: 8px;
+      --r-md: 10px;
+      --r-lg: 12px;
+      --r-xl: 14px;
+      --r-pill: 9999px;
+      --ease-fast: 120ms ease-out;
+      --ease-enter: 200ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 22px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      background: none;
+      border: 1px solid transparent;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-ring);
+      outline-offset: 2px;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      letter-spacing: 0.2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Typography helpers */
+    .t-display {
+      margin: 0;
+      font-size: 26px;
+      line-height: 34px;
+      font-weight: 600;
+      letter-spacing: -0.4px;
+    }
+
+    .t-headline {
+      margin: 0;
+      font-size: 22px;
+      line-height: 28px;
+      font-weight: 600;
+      letter-spacing: -0.25px;
+    }
+
+    .t-title {
+      margin: 0;
+      font-size: 16px;
+      line-height: 24px;
+      font-weight: 600;
+      letter-spacing: -0.1px;
+    }
+
+    .t-label-sm {
+      font-size: 11px;
+      line-height: 16px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .t-muted {
+      color: var(--text-muted);
+    }
+
+    .t-sm {
+      font-size: 13px;
+      line-height: 20px;
+    }
+
+    .t-m0 { margin: 0; }
+    .t-wrap { overflow-wrap: anywhere; }
+    .flex-row { display: flex; align-items: center; gap: var(--sp-2); }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+    .flex-end { display: flex; justify-content: flex-end; }
+    .flex-center-wrap { display: flex; gap: var(--sp-3); flex-wrap: wrap; justify-content: center; margin-top: var(--sp-2); }
+    .mt-sm { margin-top: var(--sp-2); }
+    .icon-inline { display: inline-flex; }
+    .icon-accent { color: var(--accent); display: inline-flex; }
+    .icon-success { color: var(--success); display: inline-flex; }
+    .text-strong { color: var(--text); font-weight: 600; }
+    .gen-len-val { color: var(--accent); font-weight: 600; }
+
+    /* Reusable Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--sp-2);
+      min-height: 44px;
+      padding: var(--sp-2) var(--sp-4);
+      border-radius: var(--r-sm);
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 500;
+      transition: background-color var(--ease-fast), border-color var(--ease-fast), opacity var(--ease-fast);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: var(--on-accent);
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    .btn-secondary {
+      background-color: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--surface-high);
+      border-color: var(--border-strong);
+    }
+
+    .btn-subtle {
+      background-color: var(--surface-high);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-subtle:hover {
+      background-color: var(--surface-highest);
+    }
+
+    .btn-accent-outline {
+      background-color: var(--surface-high);
+      color: var(--accent);
+      border-color: rgba(91, 156, 255, 0.5);
+    }
+
+    .btn-accent-outline:hover {
+      background-color: var(--accent-soft);
+    }
+
+    .btn-destructive {
+      background-color: var(--error-bg);
+      color: var(--error-text);
+      border-color: var(--error-border);
+    }
+
+    .btn-destructive:hover {
+      opacity: 0.9;
+    }
+
+    .btn-ghost {
+      color: var(--text-muted);
+      background-color: transparent;
+      border-color: transparent;
+    }
+
+    .btn-ghost:hover {
+      background-color: var(--surface-high);
+      color: var(--text);
+    }
+
+    .btn-link {
+      color: var(--accent);
+      background-color: transparent;
+      border-color: transparent;
+    }
+
+    .btn-link:hover {
+      background-color: var(--accent-soft);
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: var(--sp-1) var(--sp-3);
+      font-size: 13px;
+    }
+
+    .btn-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: var(--r-sm);
+      color: var(--text-muted);
+      background-color: transparent;
+      border: 1px solid transparent;
+      transition: background-color var(--ease-fast), color var(--ease-fast), border-color var(--ease-fast);
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .btn-icon:hover {
+      background-color: var(--surface-high);
+      color: var(--text);
+    }
+
+    .btn-icon.is-copied {
+      color: var(--success);
+      background-color: var(--success-bg);
+      border-color: var(--success-border);
+    }
+
+    /* Reusable Inputs */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-1);
+    }
+
+    .field-label {
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input,
+    .textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--sp-2) var(--sp-3);
+      border-radius: var(--r-sm);
+      background-color: var(--surface-lowest);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 22px;
+      transition: border-color var(--ease-fast), box-shadow var(--ease-fast);
+    }
+
+    .textarea {
+      min-height: 92px;
+      padding: var(--sp-3);
+      resize: vertical;
+    }
+
+    .input::placeholder,
+    .textarea::placeholder {
+      color: var(--text-muted);
+      opacity: 0.65;
+    }
+
+    .input:focus,
+    .textarea:focus {
+      outline: none;
+      border-color: var(--accent-ring);
+      box-shadow: 0 0 0 3px var(--accent-ring-soft);
+    }
+
+    .input.is-invalid {
+      border-color: var(--error);
+    }
+
+    .input.is-invalid:focus {
+      box-shadow: 0 0 0 3px rgba(255, 137, 130, 0.25);
+    }
+
+    .input-with-trailing {
+      padding-right: 46px;
+    }
+
+    .input-with-leading {
+      padding-left: 38px;
+    }
+
+    .input-leading-icon {
+      position: absolute;
+      left: var(--sp-3);
+      display: inline-flex;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .input-trailing-btn {
+      position: absolute;
+      right: var(--sp-1);
+    }
+
+    .field-error {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-1);
+      font-size: 13px;
+      line-height: 20px;
+      color: var(--error);
+      margin-top: 2px;
+    }
+
+    .field-hint {
+      font-size: 12px;
+      line-height: 18px;
+      color: var(--text-muted);
+    }
+
+    /* Callouts & Banners */
+    .callout {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--sp-3);
+      padding: var(--sp-3);
+      border-radius: var(--r-sm);
+      font-size: 13px;
+      line-height: 20px;
+      border: 1px solid var(--border);
+      background-color: var(--surface-low);
+    }
+
+    .callout-warning {
+      background-color: var(--warning-bg);
+      border-color: var(--warning-border);
+      color: var(--warning-text);
+    }
+
+    .callout-warning .callout-icon {
+      color: var(--warning);
+    }
+
+    .callout-error {
+      background-color: var(--error-bg);
+      border-color: var(--error-border);
+      color: var(--error-text);
+    }
+
+    .callout-error .callout-icon {
+      color: var(--error);
+    }
+
+    .callout-icon {
+      flex-shrink: 0;
+      margin-top: 2px;
+      display: inline-flex;
+    }
+
+    /* Strength Meter */
+    .strength-meter {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-1);
+    }
+
+    .strength-bars {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--sp-1);
+    }
+
+    .strength-bar {
+      height: 4px;
+      border-radius: var(--r-pill);
+      background-color: var(--surface-highest);
+      transition: background-color var(--ease-fast);
+    }
+
+    .strength-bar.is-weak { background-color: var(--error); }
+    .strength-bar.is-fair { background-color: var(--warning); }
+    .strength-bar.is-strong { background-color: var(--success); }
+
+    .strength-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-2);
+      font-size: 13px;
+      line-height: 18px;
+    }
+
+    .strength-label {
+      font-weight: 500;
+    }
+
+    .strength-label.is-weak { color: var(--error); }
+    .strength-label.is-fair { color: var(--warning); }
+    .strength-label.is-strong { color: var(--success); }
+    .strength-label.is-empty { color: var(--text-muted); }
+
+    /* Auth / Onboarding Screens */
+    .auth-shell {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--sp-6);
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      padding: var(--sp-6);
+      border-radius: var(--r-xl);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-6);
+    }
+
+    .auth-card.is-narrow {
+      max-width: 400px;
+    }
+
+    .auth-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-3);
+    }
+
+    .brand-row {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-3);
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--r-sm);
+      background-color: var(--surface-high);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .brand-mark.is-lg {
+      width: 46px;
+      height: 46px;
+      border-radius: var(--r-lg);
+    }
+
+    .auth-center-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: var(--sp-3);
+    }
+
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-4);
+    }
+
+    .auth-divider {
+      padding-top: var(--sp-3);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--sp-2);
+    }
+
+    /* Main Vault Workspace */
+    .workspace {
+      height: 100dvh;
+      display: flex;
+      overflow: hidden;
+      background-color: var(--bg);
+    }
+
+    .sidebar {
+      width: 320px;
+      flex-shrink: 0;
+      background-color: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .sidebar-header {
+      padding: var(--sp-4);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-3);
+    }
+
+    .sidebar-brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-2);
+    }
+
+    .sidebar-brand-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-2);
+    }
+
+    .entry-list-wrap {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--sp-2);
+      min-height: 0;
+    }
+
+    .entry-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-1);
+    }
+
+    .entry-item-btn {
+      position: relative;
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: var(--sp-3);
+      padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4);
+      min-height: 58px;
+      border-radius: var(--r-sm);
+      border: 1px solid transparent;
+      transition: background-color var(--ease-fast), border-color var(--ease-fast);
+    }
+
+    .entry-item-btn:hover {
+      background-color: var(--surface-low);
+    }
+
+    .entry-item-btn[aria-selected="true"] {
+      background-color: var(--surface-high);
+      border-color: var(--border);
+    }
+
+    .entry-item-bar {
+      position: absolute;
+      left: 0;
+      top: 8px;
+      bottom: 8px;
+      width: 4px;
+      border-radius: var(--r-pill);
+      background-color: var(--accent-ring);
+    }
+
+    .entry-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--r-sm);
+      background-color: var(--surface-low);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      letter-spacing: 0.4px;
+    }
+
+    .entry-item-btn[aria-selected="true"] .entry-avatar {
+      background-color: var(--surface);
+      color: var(--accent);
+    }
+
+    .entry-item-text {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .entry-item-name {
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 600;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .entry-item-sub {
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .entry-item-chevron {
+      display: none;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .sidebar-empty {
+      padding: var(--sp-6) var(--sp-4);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: var(--sp-2);
+      color: var(--text-muted);
+    }
+
+    .sidebar-footer {
+      padding: var(--sp-3);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--sp-1);
+    }
+
+    .footer-action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-2);
+      min-height: 38px;
+      padding: var(--sp-2);
+      border-radius: var(--r-sm);
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--text-muted);
+      transition: background-color var(--ease-fast), color var(--ease-fast);
+      overflow: hidden;
+    }
+
+    .footer-action-btn span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .footer-action-btn:hover {
+      background-color: var(--surface-high);
+      color: var(--text);
+    }
+
+    /* Right Detail Pane */
+    .detail-pane {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mobile-detail-bar {
+      display: none;
+    }
+
+    .status-strip-wrap {
+      padding: var(--sp-4) var(--sp-8) 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-2);
+    }
+
+    .status-strip {
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-3);
+      padding: var(--sp-2) var(--sp-4);
+      border-radius: var(--r-sm);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      line-height: 20px;
+    }
+
+    .status-strip.is-warning {
+      background-color: var(--warning-bg);
+      border-color: var(--warning-border);
+      color: var(--warning-text);
+    }
+
+    .status-strip-left {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-2);
+      min-width: 0;
+    }
+
+    .status-strip-right {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-3);
+      flex-shrink: 0;
+    }
+
+    .detail-scroll {
+      flex: 1;
+      padding: var(--sp-6) var(--sp-8) var(--sp-8);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .detail-container {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-6);
+    }
+
+    .detail-empty {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: var(--sp-8) var(--sp-4);
+      gap: var(--sp-3);
+      max-width: 380px;
+      margin: 0 auto;
+    }
+
+    .detail-empty-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--r-lg);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+    }
+
+    .detail-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--sp-4);
+      padding-bottom: var(--sp-4);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .detail-identity {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-4);
+      min-width: 0;
+      flex: 1;
+    }
+
+    .detail-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--r-lg);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .detail-title-group {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-1);
+    }
+
+    .detail-title-group h1 {
+      overflow-wrap: anywhere;
+    }
+
+    .detail-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-2);
+    }
+
+    .cards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-3);
+    }
+
+    .field-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-4);
+      padding: var(--sp-4);
+      border-radius: var(--r-lg);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .field-card.is-block {
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--sp-2);
+    }
+
+    .field-card-body {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-1);
+    }
+
+    .field-card-head {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-2);
+      flex-wrap: wrap;
+    }
+
+    .field-card-value {
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+
+    .field-card-value.is-masked {
+      letter-spacing: 2px;
+    }
+
+    .field-card-value.is-empty {
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .field-card-notes {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      margin: 0;
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--text);
+    }
+
+    .field-card-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-1);
+      flex-shrink: 0;
+    }
+
+    .strength-pill {
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 500;
+    }
+
+    .strength-pill.is-weak { color: var(--error); }
+    .strength-pill.is-fair { color: var(--warning); }
+    .strength-pill.is-strong { color: var(--success); }
+
+    /* Edit / Create Form & Generator */
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--sp-4);
+    }
+
+    .password-row {
+      display: flex;
+      align-items: stretch;
+      gap: var(--sp-2);
+    }
+
+    .password-row .input-wrap {
+      flex: 1;
+    }
+
+    .generator-panel {
+      padding: var(--sp-4);
+      border-radius: var(--r-lg);
+      background-color: var(--surface-low);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-4);
+      animation: surface-enter var(--ease-enter);
+    }
+
+    .generator-preview-box {
+      padding: var(--sp-3);
+      border-radius: var(--r-sm);
+      background-color: var(--surface-lowest);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 17px;
+      line-height: 26px;
+      font-weight: 500;
+      letter-spacing: 0.4px;
+      word-break: break-all;
+      color: var(--text);
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-3);
+    }
+
+    .range-input {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 24px;
+      margin: 0;
+    }
+
+    .charset-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--sp-2);
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-2);
+      min-height: 36px;
+      padding: var(--sp-1) var(--sp-2);
+      border-radius: var(--r-sm);
+      cursor: pointer;
+      user-select: none;
+      font-size: 14px;
+    }
+
+    .check-label:hover {
+      background-color: var(--surface-high);
+    }
+
+    .check-label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .generator-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-3);
+    }
+
+    .generator-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-2);
+      margin-left: auto;
+    }
+
+    .form-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: var(--sp-3);
+      padding-top: var(--sp-4);
+      border-top: 1px solid var(--border);
+    }
+
+    /* Dialogs */
+    .dialog-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background-color: var(--scrim);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--sp-4);
+      animation: surface-enter var(--ease-enter);
+    }
+
+    .dialog {
+      width: 100%;
+      max-width: 440px;
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
+      padding: var(--sp-6);
+      border-radius: var(--r-xl);
+      background-color: var(--surface-high);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-4);
+    }
+
+    .dialog-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--sp-3);
+    }
+
+    .dialog-header-text {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-1);
+    }
+
+    .dialog-body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-4);
+    }
+
+    .dialog-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: var(--sp-3);
+      padding-top: var(--sp-2);
+    }
+
+    .dropzone {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-3);
+      padding: var(--sp-3);
+      border-radius: var(--r-sm);
+      background-color: var(--surface-lowest);
+      border: 1px dashed var(--border-strong);
+      min-height: 52px;
+      transition: border-color var(--ease-fast), background-color var(--ease-fast);
+    }
+
+    .dropzone.is-dragover {
+      border-color: var(--accent-ring);
+      background-color: var(--accent-soft);
+    }
+
+    .dropzone-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .dropzone-name.has-file {
+      color: var(--text);
+      font-family: var(--font-mono);
+    }
+
+    /* Toasts */
+    .toast-region {
+      position: fixed;
+      bottom: var(--sp-6);
+      right: var(--sp-6);
+      z-index: 50;
+      max-width: min(420px, calc(100vw - 32px));
+    }
+
+    .toast {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-3);
+      padding: var(--sp-3) var(--sp-4);
+      border-radius: var(--r-lg);
+      background-color: var(--surface-high);
+      border: 1px solid var(--border);
+      color: var(--text);
+      animation: surface-enter var(--ease-enter);
+    }
+
+    .toast-icon {
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+
+    .toast.is-success .toast-icon { color: var(--success); }
+    .toast.is-warning .toast-icon { color: var(--warning); }
+    .toast.is-error .toast-icon { color: var(--error); }
+    .toast.is-info .toast-icon { color: var(--accent); }
+
+    /* Mobile FAB */
+    .mobile-fab {
+      display: none;
+    }
+
+    .mobile-lock-btn {
+      display: none;
+    }
+
+    /* Spin animation for Working state */
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .icon-spin {
+      animation: spin 900ms linear infinite;
+    }
+
+    @keyframes surface-enter {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* Mobile (< 720px) stacked responsive layout */
+    @media (max-width: 719px) {
+      .workspace {
+        display: block;
+        position: relative;
+        height: 100dvh;
+      }
+
+      .sidebar {
+        width: 100%;
+        border-right: none;
+      }
+
+      .workspace.is-mobile-detail .sidebar {
+        display: none;
+      }
+
+      .workspace:not(.is-mobile-detail) .detail-pane {
+        display: none;
+      }
+
+      .desktop-new-btn {
+        display: none;
+      }
+
+      .mobile-lock-btn {
+        display: inline-flex;
+      }
+
+      .sidebar-footer {
+        grid-template-columns: repeat(3, 1fr);
+        padding: var(--sp-2) var(--sp-3);
+      }
+
+      .footer-lock-btn {
+        display: none;
+      }
+
+      .footer-action-btn {
+        justify-content: center;
+        min-height: 44px;
+      }
+
+      .entry-list-wrap {
+        padding-bottom: 84px;
+      }
+
+      .entry-item-btn {
+        min-height: 60px;
+      }
+
+      .entry-item-chevron {
+        display: inline-flex;
+      }
+
+      .mobile-fab {
+        position: fixed;
+        right: var(--sp-4);
+        bottom: 76px;
+        z-index: 20;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 56px;
+        height: 56px;
+        border-radius: var(--r-pill);
+        background-color: var(--accent);
+        color: var(--on-accent);
+        border: 1px solid var(--accent);
+      }
+
+      .mobile-fab:hover {
+        opacity: 0.92;
+      }
+
+      .workspace.is-mobile-detail .mobile-fab {
+        display: none;
+      }
+
+      .mobile-detail-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--sp-2);
+        padding: var(--sp-2) var(--sp-3);
+        background-color: var(--surface);
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+
+      .status-strip-wrap {
+        padding: var(--sp-3) var(--sp-4) 0;
+      }
+
+      .detail-scroll {
+        padding: var(--sp-4) var(--sp-4) var(--sp-8);
+      }
+
+      .detail-header .detail-actions {
+        display: none;
+      }
+
+      .mobile-delete-row {
+        display: flex !important;
+      }
+
+      .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .password-row {
+        flex-direction: column;
+      }
+
+      .charset-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .btn-icon {
+        width: 44px;
+        height: 44px;
+      }
+
+      .toast-region {
+        left: var(--sp-4);
+        right: var(--sp-4);
+        bottom: var(--sp-4);
+        max-width: none;
+      }
+
+      .toast {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+
+    .mobile-delete-row {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-3);
+      padding-top: var(--sp-3);
+      border-top: 1px solid var(--border);
+    }
+
+    .desktop-updated-row {
+      padding-top: var(--sp-3);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-3);
+    }
+
+    @media (max-width: 719px) {
+      .desktop-updated-row {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="dialog-root"></div>
+  <div id="toast-root" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+       * CONSTANTS & UTILITIES
+       * ====================================================================== */
+      var STORAGE_KEY = 'vault_data_v1';
+      var VAULT_VERSION = 1;
+      var PBKDF2_ITERATIONS = 600000;
+      var SALT_BYTES = 16;
+      var IV_BYTES = 12;
+      var MIN_MASTER_PASSWORD_LENGTH = 10;
+
+      var IDLE_LOCK_MS = 5 * 60 * 1000;
+      var IDLE_WARN_MS = 30 * 1000;
+      var HIDDEN_LOCK_MS = 15 * 1000;
+      var CLIPBOARD_CLEAR_MS = 20 * 1000;
+
+      var CHARSET_LOWER = 'abcdefghijkmnopqrstuvwxyz'; // excludes l
+      var CHARSET_UPPER = 'ABCDEFGHJKLMNPQRSTUVWXYZ';  // excludes I, O
+      var CHARSET_DIGITS = '23456789';                 // excludes 0, 1
+      var CHARSET_SYMBOLS = '!@#$%^&*()-_=+[]{};:,.?'; // avoids pipe/quotes
+
+      var textEncoder = new TextEncoder();
+      var textDecoder = new TextDecoder();
+
+      function bytesToBase64(bytes) {
+        var chunkSize = 0x2000;
+        var parts = [];
+        for (var i = 0; i < bytes.length; i += chunkSize) {
+          var sub = bytes.subarray(i, i + chunkSize);
+          parts.push(String.fromCharCode.apply(null, sub));
+        }
+        return btoa(parts.join(''));
+      }
+
+      function base64ToBytes(b64) {
+        if (typeof b64 !== 'string' || !b64.length) {
+          throw new Error('Invalid base64 data');
+        }
+        var bin = atob(b64);
+        var out = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) {
+          out[i] = bin.charCodeAt(i);
+        }
+        return out;
+      }
+
+      function generateId() {
+        if (globalThis.crypto && typeof globalThis.crypto.randomUUID === 'function') {
+          return globalThis.crypto.randomUUID();
+        }
+        var bytes = new Uint8Array(16);
+        globalThis.crypto.getRandomValues(bytes);
+        bytes[6] = (bytes[6] & 0x0f) | 0x40;
+        bytes[8] = (bytes[8] & 0x3f) | 0x80;
+        var hex = [];
+        for (var i = 0; i < bytes.length; i++) {
+          hex.push(bytes[i].toString(16).padStart(2, '0'));
+        }
+        return (
+          hex.slice(0, 4).join('') + '-' +
+          hex.slice(4, 6).join('') + '-' +
+          hex.slice(6, 8).join('') + '-' +
+          hex.slice(8, 10).join('') + '-' +
+          hex.slice(10, 16).join('')
+        );
+      }
+
+      function sanitizeUrl(raw) {
+        if (typeof raw !== 'string') return null;
+        var trimmed = raw.trim();
+        if (!trimmed) return null;
+        var candidate = trimmed;
+        if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(candidate)) {
+          candidate = 'https://' + candidate;
+        }
+        try {
+          var parsed = new URL(candidate);
+          if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+            return parsed.href;
+          }
+          return null;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function formatDate(ts) {
+        if (!Number.isFinite(ts)) return 'Unknown';
+        try {
+          return new Intl.DateTimeFormat('en-US', {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric'
+          }).format(new Date(ts));
+        } catch (err) {
+          return new Date(ts).toISOString().slice(0, 10);
+        }
+      }
+
+      function formatTodayIso() {
+        var d = new Date();
+        var y = d.getFullYear();
+        var m = String(d.getMonth() + 1).padStart(2, '0');
+        var day = String(d.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + day;
+      }
+
+      function getInitials(name) {
+        var clean = String(name || '').trim();
+        if (!clean) return '??';
+        var words = clean.split(/\s+/).filter(Boolean);
+        if (words.length >= 2) {
+          return (words[0][0] + words[1][0]).toUpperCase();
+        }
+        return clean.slice(0, 2).toUpperCase();
+      }
+
+      function el(tag, attrs, children) {
+        var node = document.createElement(tag);
+        if (attrs) {
+          var keys = Object.keys(attrs);
+          for (var i = 0; i < keys.length; i++) {
+            var k = keys[i];
+            var v = attrs[k];
+            if (v === null || v === undefined || v === false) continue;
+            if (k === 'className') {
+              node.className = v;
+            } else if (k === 'textContent') {
+              node.textContent = v;
+            } else if (k === 'value') {
+              node.value = v;
+            } else if (k === 'checked') {
+              node.checked = Boolean(v);
+            } else if (k === 'disabled') {
+              node.disabled = Boolean(v);
+            } else if (k === 'hidden') {
+              node.hidden = Boolean(v);
+            } else if (k.indexOf('on') === 0 && typeof v === 'function') {
+              node.addEventListener(k.slice(2).toLowerCase(), v);
+            } else {
+              node.setAttribute(k, v === true ? '' : String(v));
+            }
+          }
+        }
+        if (children !== undefined && children !== null) {
+          var list = Array.isArray(children) ? children : [children];
+          for (var j = 0; j < list.length; j++) {
+            var child = list[j];
+            if (child === null || child === undefined || child === false) continue;
+            if (typeof child === 'string' || typeof child === 'number') {
+              node.appendChild(document.createTextNode(String(child)));
+            } else {
+              node.appendChild(child);
+            }
+          }
+        }
+        return node;
+      }
+
+      var ICON_PATHS = {
+        lock: [
+          { tag: 'rect', attrs: { x: '5', y: '11', width: '14', height: '10', rx: '2' } },
+          { tag: 'path', attrs: { d: 'M8 11V7a4 4 0 0 1 8 0v4' } }
+        ],
+        unlock: [
+          { tag: 'rect', attrs: { x: '5', y: '11', width: '14', height: '10', rx: '2' } },
+          { tag: 'path', attrs: { d: 'M8 11V7a4 4 0 0 1 7.5-1.9' } }
+        ],
+        eye: [
+          { tag: 'path', attrs: { d: 'M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z' } },
+          { tag: 'circle', attrs: { cx: '12', cy: '12', r: '2.5' } }
+        ],
+        eyeOff: [
+          { tag: 'path', attrs: { d: 'M3 3l18 18' } },
+          { tag: 'path', attrs: { d: 'M10.6 10.6a2.5 2.5 0 0 0 3.4 3.4' } },
+          { tag: 'path', attrs: { d: 'M9.9 5.2A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.3 4.3' } },
+          { tag: 'path', attrs: { d: 'M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a10.4 10.4 0 0 0 4-.8' } }
+        ],
+        copy: [
+          { tag: 'rect', attrs: { x: '9', y: '9', width: '11', height: '11', rx: '2' } },
+          { tag: 'path', attrs: { d: 'M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1' } }
+        ],
+        check: [
+          { tag: 'path', attrs: { d: 'M5 12.5 9.5 17 19 7' } }
+        ],
+        checkCircle: [
+          { tag: 'circle', attrs: { cx: '12', cy: '12', r: '9' } },
+          { tag: 'path', attrs: { d: 'M8.5 12.5 11 15l4.5-5' } }
+        ],
+        plus: [
+          { tag: 'path', attrs: { d: 'M12 5v14M5 12h14' } }
+        ],
+        search: [
+          { tag: 'circle', attrs: { cx: '11', cy: '11', r: '6.5' } },
+          { tag: 'path', attrs: { d: 'm16 16 4.5 4.5' } }
+        ],
+        edit: [
+          { tag: 'path', attrs: { d: 'M12 20h9' } },
+          { tag: 'path', attrs: { d: 'M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z' } }
+        ],
+        trash: [
+          { tag: 'path', attrs: { d: 'M4 7h16M10 11v6M14 11v6' } },
+          { tag: 'path', attrs: { d: 'M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12' } },
+          { tag: 'path', attrs: { d: 'M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3' } }
+        ],
+        externalLink: [
+          { tag: 'path', attrs: { d: 'M14 4h6v6M10 14 20 4' } },
+          { tag: 'path', attrs: { d: 'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6' } }
+        ],
+        download: [
+          { tag: 'path', attrs: { d: 'M12 4v11M7.5 11.5 12 16l4.5-4.5M4 20h16' } }
+        ],
+        upload: [
+          { tag: 'path', attrs: { d: 'M12 16V5M7.5 9.5 12 5l4.5 4.5M4 20h16' } }
+        ],
+        key: [
+          { tag: 'circle', attrs: { cx: '7.5', cy: '15.5', r: '4' } },
+          { tag: 'path', attrs: { d: 'm10.5 12.5 9-9M16.5 6.5l2.5 2.5M14 9l2 2' } }
+        ],
+        refresh: [
+          { tag: 'path', attrs: { d: 'M20 11a8 8 0 0 0-14.3-4.7L4 8M4 4v4h4' } },
+          { tag: 'path', attrs: { d: 'M4 13a8 8 0 0 0 14.3 4.7L20 16M20 20v-4h-4' } }
+        ],
+        warning: [
+          { tag: 'path', attrs: { d: 'M12 3 2.5 19.5h19L12 3Z' } },
+          { tag: 'path', attrs: { d: 'M12 9.5v4.5M12 17h.01' } }
+        ],
+        error: [
+          { tag: 'circle', attrs: { cx: '12', cy: '12', r: '9' } },
+          { tag: 'path', attrs: { d: 'M12 8v5M12 16h.01' } }
+        ],
+        clock: [
+          { tag: 'circle', attrs: { cx: '12', cy: '12', r: '9' } },
+          { tag: 'path', attrs: { d: 'M12 7v5l3.5 2' } }
+        ],
+        chevronRight: [
+          { tag: 'path', attrs: { d: 'm9 6 6 6-6 6' } }
+        ],
+        arrowLeft: [
+          { tag: 'path', attrs: { d: 'M19 12H5M11 6l-6 6 6 6' } }
+        ],
+        close: [
+          { tag: 'path', attrs: { d: 'M6 6l12 12M18 6 6 18' } }
+        ],
+        sun: [
+          { tag: 'circle', attrs: { cx: '12', cy: '12', r: '4' } },
+          { tag: 'path', attrs: { d: 'M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4' } }
+        ],
+        moon: [
+          { tag: 'path', attrs: { d: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z' } }
+        ],
+        spinner: [
+          { tag: 'path', attrs: { d: 'M12 3a9 9 0 1 0 9 9' } }
+        ]
+      };
+
+      function createIcon(name, size, extraClass) {
+        var ns = 'http://www.w3.org/2000/svg';
+        var svg = document.createElementNS(ns, 'svg');
+        var px = size || 18;
+        svg.setAttribute('width', String(px));
+        svg.setAttribute('height', String(px));
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '1.75');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('aria-hidden', 'true');
+        if (extraClass) {
+          svg.setAttribute('class', extraClass);
+        }
+        var shapes = ICON_PATHS[name] || [];
+        for (var i = 0; i < shapes.length; i++) {
+          var s = shapes[i];
+          var node = document.createElementNS(ns, s.tag);
+          var attrKeys = Object.keys(s.attrs);
+          for (var j = 0; j < attrKeys.length; j++) {
+            node.setAttribute(attrKeys[j], s.attrs[attrKeys[j]]);
+          }
+          svg.appendChild(node);
+        }
+        return svg;
+      }
+
+      /* ======================================================================
+       * CRYPTO
+       * ====================================================================== */
+      function checkCryptoSupport() {
+        return Boolean(
+          globalThis.crypto &&
+          globalThis.crypto.subtle &&
+          typeof globalThis.crypto.getRandomValues === 'function'
+        );
+      }
+
+      function validateEncryptedBlob(blob) {
+        if (!blob || typeof blob !== 'object' || Array.isArray(blob)) {
+          throw new Error('Malformed vault structure');
+        }
+        if (blob.version !== VAULT_VERSION) {
+          throw new Error('Unsupported vault version');
+        }
+        if (!Number.isInteger(blob.iterations) || blob.iterations < PBKDF2_ITERATIONS) {
+          throw new Error('Invalid key derivation iterations');
+        }
+        var saltBytes = base64ToBytes(blob.salt);
+        var ivBytes = base64ToBytes(blob.iv);
+        var cipherBytes = base64ToBytes(blob.ciphertext);
+        if (saltBytes.length !== SALT_BYTES) {
+          throw new Error('Invalid salt length');
+        }
+        if (ivBytes.length !== IV_BYTES) {
+          throw new Error('Invalid IV length');
+        }
+        if (cipherBytes.length < 16) {
+          throw new Error('Invalid ciphertext length');
+        }
+        return {
+          version: blob.version,
+          iterations: blob.iterations,
+          saltBytes: saltBytes,
+          ivBytes: ivBytes,
+          cipherBytes: cipherBytes
+        };
+      }
+
+      async function deriveAesKey(password, saltBytes, iterations) {
+        var passwordBytes = textEncoder.encode(password);
+        try {
+          var keyMaterial = await globalThis.crypto.subtle.importKey(
+            'raw',
+            passwordBytes,
+            'PBKDF2',
+            false,
+            ['deriveKey']
+          );
+          return await globalThis.crypto.subtle.deriveKey(
+            {
+              name: 'PBKDF2',
+              salt: saltBytes,
+              iterations: iterations,
+              hash: 'SHA-256'
+            },
+            keyMaterial,
+            {
+              name: 'AES-GCM',
+              length: 256
+            },
+            false,
+            ['encrypt', 'decrypt']
+          );
+        } finally {
+          passwordBytes.fill(0);
+        }
+      }
+
+      async function encryptVaultPayload(aesKey, payloadObj, saltBytes, iterations) {
+        var iv = new Uint8Array(IV_BYTES);
+        globalThis.crypto.getRandomValues(iv);
+        var plainBytes = textEncoder.encode(JSON.stringify(payloadObj));
+        try {
+          var cipherBuffer = await globalThis.crypto.subtle.encrypt(
+            { name: 'AES-GCM', iv: iv },
+            aesKey,
+            plainBytes
+          );
+          return {
+            version: VAULT_VERSION,
+            iterations: iterations,
+            salt: bytesToBase64(saltBytes),
+            iv: bytesToBase64(iv),
+            ciphertext: bytesToBase64(new Uint8Array(cipherBuffer))
+          };
+        } finally {
+          plainBytes.fill(0);
+        }
+      }
+
+      function normalizeEntry(raw) {
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+          throw new Error('Invalid entry item');
+        }
+        var name = typeof raw.name === 'string' ? raw.name.trim() : '';
+        if (!name) {
+          throw new Error('Entry missing name');
+        }
+        return {
+          id: typeof raw.id === 'string' && raw.id.trim() ? raw.id.trim() : generateId(),
+          name: name,
+          url: typeof raw.url === 'string' ? raw.url : '',
+          username: typeof raw.username === 'string' ? raw.username : '',
+          password: typeof raw.password === 'string' ? raw.password : '',
+          notes: typeof raw.notes === 'string' ? raw.notes : '',
+          updatedAt: Number.isFinite(raw.updatedAt) ? raw.updatedAt : Date.now()
+        };
+      }
+
+      function normalizeVaultPayload(parsed) {
+        if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.entries)) {
+          throw new Error('Invalid vault payload');
+        }
+        var out = [];
+        for (var i = 0; i < parsed.entries.length; i++) {
+          out.push(normalizeEntry(parsed.entries[i]));
+        }
+        return out;
+      }
+
+      async function decryptVaultBlob(rawBlob, password) {
+        var parsed = validateEncryptedBlob(rawBlob);
+        var aesKey = await deriveAesKey(password, parsed.saltBytes, parsed.iterations);
+        var plainBuffer;
+        try {
+          plainBuffer = await globalThis.crypto.subtle.decrypt(
+            { name: 'AES-GCM', iv: parsed.ivBytes },
+            aesKey,
+            parsed.cipherBytes
+          );
+        } catch (err) {
+          // Generic error on GCM authentication failure so no crypto details leak.
+          throw new Error('Authentication failed');
+        }
+        var plainBytes = new Uint8Array(plainBuffer);
+        try {
+          var jsonText = textDecoder.decode(plainBytes);
+          var payload = JSON.parse(jsonText);
+          var entries = normalizeVaultPayload(payload);
+          return {
+            key: aesKey,
+            saltBytes: parsed.saltBytes,
+            iterations: parsed.iterations,
+            entries: entries
+          };
+        } finally {
+          plainBytes.fill(0);
+        }
+      }
+
+      function readStoredVaultBlob() {
+        var raw = null;
+        try {
+          raw = localStorage.getItem(STORAGE_KEY);
+        } catch (err) {
+          return { status: 'corrupted', error: 'Unable to access localStorage.' };
+        }
+        if (raw === null) {
+          return { status: 'empty' };
+        }
+        try {
+          var parsed = JSON.parse(raw);
+          validateEncryptedBlob(parsed);
+          return {
+            status: 'ok',
+            blob: {
+              version: parsed.version,
+              iterations: parsed.iterations,
+              salt: parsed.salt,
+              iv: parsed.iv,
+              ciphertext: parsed.ciphertext
+            }
+          };
+        } catch (err) {
+          return { status: 'corrupted', error: 'Stored vault data is corrupted or unreadable.' };
+        }
+      }
+
+      function writeStoredVaultBlob(blob) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            version: blob.version,
+            iterations: blob.iterations,
+            salt: blob.salt,
+            iv: blob.iv,
+            ciphertext: blob.ciphertext
+          }));
+        } catch (err) {
+          throw new Error('Unable to save encrypted vault to browser storage.');
+        }
+      }
+
+      async function persistCurrentVault() {
+        if (!state.masterKey || !state.saltBytes) {
+          throw new Error('Vault is locked');
+        }
+        var blob = await encryptVaultPayload(
+          state.masterKey,
+          { entries: state.entries },
+          state.saltBytes,
+          state.iterations
+        );
+        writeStoredVaultBlob(blob);
+        return blob;
+      }
+
+      /* ======================================================================
+       * GENERATOR & ENTROPY
+       * ====================================================================== */
+      function randomInt(max) {
+        if (!Number.isInteger(max) || max <= 0 || max > 0x100000000) {
+          throw new RangeError('Invalid bound for randomInt');
+        }
+        if (max === 1) return 0;
+        var limit = Math.floor(0x100000000 / max) * max;
+        var buf = new Uint32Array(1);
+        while (true) {
+          globalThis.crypto.getRandomValues(buf);
+          if (buf[0] < limit) {
+            return buf[0] % max;
+          }
+        }
+      }
+
+      function generatePassword(opts) {
+        var length = Math.max(8, Math.min(64, Number(opts.length) || 20));
+        var activeSets = [];
+        if (opts.lower) activeSets.push(CHARSET_LOWER);
+        if (opts.upper) activeSets.push(CHARSET_UPPER);
+        if (opts.digits) activeSets.push(CHARSET_DIGITS);
+        if (opts.symbols) activeSets.push(CHARSET_SYMBOLS);
+        if (activeSets.length === 0) {
+          activeSets.push(CHARSET_LOWER);
+        }
+
+        var chars = [];
+        var combined = activeSets.join('');
+
+        // Guarantee at least one character from each selected set
+        for (var i = 0; i < activeSets.length && i < length; i++) {
+          var set = activeSets[i];
+          chars.push(set.charAt(randomInt(set.length)));
+        }
+
+        while (chars.length < length) {
+          chars.push(combined.charAt(randomInt(combined.length)));
+        }
+
+        // Unbiased Fisher-Yates shuffle
+        for (var j = chars.length - 1; j > 0; j--) {
+          var k = randomInt(j + 1);
+          var tmp = chars[j];
+          chars[j] = chars[k];
+          chars[k] = tmp;
+        }
+
+        return chars.join('');
+      }
+
+      function estimatePasswordEntropy(password) {
+        if (!password || !password.length) {
+          return { bits: 0, score: 0, level: 'empty', label: 'Empty' };
+        }
+
+        var hasLower = /[a-z]/.test(password);
+        var hasUpper = /[A-Z]/.test(password);
+        var hasDigits = /[0-9]/.test(password);
+        var hasSymbols = /[^A-Za-z0-9]/.test(password);
+
+        var pool =
+          (hasLower ? 26 : 0) +
+          (hasUpper ? 26 : 0) +
+          (hasDigits ? 10 : 0) +
+          (hasSymbols ? 32 : 0);
+        if (pool === 0) pool = 26;
+
+        // Character frequency (Shannon) + transition penalty for repeats/sequences
+        var counts = Object.create(null);
+        var repeatedAdjacent = 0;
+        var sequentialAdjacent = 0;
+
+        for (var i = 0; i < password.length; i++) {
+          var ch = password[i];
+          counts[ch] = (counts[ch] || 0) + 1;
+          if (i > 0) {
+            var prev = password.charCodeAt(i - 1);
+            var curr = password.charCodeAt(i);
+            if (curr === prev) repeatedAdjacent++;
+            if (Math.abs(curr - prev) === 1) sequentialAdjacent++;
+          }
+        }
+
+        var uniqueCount = Object.keys(counts).length;
+        var shannon = 0;
+        for (var key in counts) {
+          var p = counts[key] / password.length;
+          shannon -= p * Math.log2(p);
+        }
+
+        var effectiveLen = Math.max(
+          1,
+          password.length - repeatedAdjacent * 0.75 - sequentialAdjacent * 0.5
+        );
+        var poolBits = effectiveLen * Math.log2(pool);
+        var diversityCap = (shannon + Math.log2(Math.max(1, uniqueCount))) * effectiveLen * 0.65;
+        var bits = Math.round(Math.min(poolBits, Math.max(shannon * password.length, diversityCap)));
+
+        if (uniqueCount <= 1) {
+          bits = Math.min(bits, 8);
+        }
+        if (/^(password|123456|qwerty|letmein|admin|welcome)/i.test(password)) {
+          bits = Math.min(bits, 28);
+        }
+
+        var score = 1;
+        var level = 'weak';
+        var label = 'Weak';
+        if (bits >= 80) {
+          score = 4;
+          level = 'strong';
+          label = 'Very strong';
+        } else if (bits >= 60) {
+          score = 3;
+          level = 'strong';
+          label = 'Strong';
+        } else if (bits >= 40) {
+          score = 2;
+          level = 'fair';
+          label = 'Fair';
+        }
+
+        return { bits: bits, score: score, level: level, label: label };
+      }
+
+      /* ======================================================================
+       * STATE & SECURITY TIMERS
+       * ====================================================================== */
+      var state = {
+        screen: 'unlock', // 'first-run' | 'unlock' | 'vault' | 'corrupted' | 'unsupported'
+        theme: 'dark',    // kept in memory only so localStorage remains encrypted-blob-only
+        masterKey: null,
+        saltBytes: null,
+        iterations: PBKDF2_ITERATIONS,
+        entries: [],
+        selectedId: null,
+        mode: 'empty',    // 'empty' | 'detail' | 'create' | 'edit'
+        mobileView: 'list', // 'list' | 'detail'
+        searchQuery: '',
+        revealedDetailPassword: false,
+        unlockNotice: '',
+        corruptedDetail: '',
+        busy: false,
+        generator: {
+          open: false,
+          length: 20,
+          lower: true,
+          upper: true,
+          digits: true,
+          symbols: true,
+          preview: ''
+        },
+        clipboardClearAt: 0,
+        pendingClipboardClear: false,
+        lastActivityAt: Date.now(),
+        hiddenSince: 0
+      };
+
+      var timers = {
+        idleCheck: null,
+        hiddenLock: null,
+        clipboardClear: null,
+        clipboardTick: null,
+        toastHide: null
+      };
+
+      var activeDialog = null; // { backdrop, lastFocused, onClose, busy }
+
+      function setTheme(theme) {
+        state.theme = theme === 'light' ? 'light' : 'dark';
+        var root = document.documentElement;
+        root.classList.remove('dark', 'light');
+        root.classList.add(state.theme);
+        var btns = document.querySelectorAll('[data-theme-toggle]');
+        var isDark = state.theme === 'dark';
+        for (var i = 0; i < btns.length; i++) {
+          var btn = btns[i];
+          btn.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+          btn.setAttribute('title', isDark ? 'Light theme' : 'Dark theme');
+          while (btn.firstChild) btn.removeChild(btn.firstChild);
+          btn.appendChild(createIcon(isDark ? 'sun' : 'moon', 18));
+        }
+      }
+
+      function wipeSensitiveMemory() {
+        for (var i = 0; i < state.entries.length; i++) {
+          var e = state.entries[i];
+          if (e) {
+            e.name = '';
+            e.url = '';
+            e.username = '';
+            e.password = '';
+            e.notes = '';
+            e.id = '';
+          }
+        }
+        state.entries.length = 0;
+        if (state.saltBytes) {
+          state.saltBytes.fill(0);
+        }
+        state.masterKey = null;
+        state.saltBytes = null;
+        state.selectedId = null;
+        state.mode = 'empty';
+        state.mobileView = 'list';
+        state.searchQuery = '';
+        state.revealedDetailPassword = false;
+        state.generator.open = false;
+        state.generator.preview = '';
+
+        // Clear any live input elements in DOM before view swaps
+        var inputs = document.querySelectorAll('input, textarea');
+        for (var j = 0; j < inputs.length; j++) {
+          if (inputs[j].type !== 'checkbox' && inputs[j].type !== 'range') {
+            inputs[j].value = '';
+          }
+        }
+      }
+
+      function stopSecurityTimers() {
+        if (timers.idleCheck) {
+          clearInterval(timers.idleCheck);
+          timers.idleCheck = null;
+        }
+        if (timers.hiddenLock) {
+          clearTimeout(timers.hiddenLock);
+          timers.hiddenLock = null;
+        }
+      }
+
+      function startSecurityTimers() {
+        stopSecurityTimers();
+        state.lastActivityAt = Date.now();
+        timers.idleCheck = setInterval(function () {
+          if (state.screen !== 'vault') return;
+          var elapsed = Date.now() - state.lastActivityAt;
+          if (elapsed >= IDLE_LOCK_MS) {
+            lockVault('Auto-locked after 5 minutes of inactivity.');
+            return;
+          }
+          updateSecurityStatusStrips();
+        }, 1000);
+      }
+
+      function recordUserActivity() {
+        if (state.screen !== 'vault') return;
+        var wasWarning = (Date.now() - state.lastActivityAt) >= (IDLE_LOCK_MS - IDLE_WARN_MS);
+        state.lastActivityAt = Date.now();
+        if (wasWarning) {
+          updateSecurityStatusStrips();
+        }
+      }
+
+      function lockVault(notice) {
+        if (activeDialog) {
+          closeDialog(true);
+        }
+        stopSecurityTimers();
+        wipeSensitiveMemory();
+        var stored = readStoredVaultBlob();
+        if (stored.status === 'ok') {
+          state.screen = 'unlock';
+          state.unlockNotice = notice || '';
+        } else if (stored.status === 'empty') {
+          state.screen = 'first-run';
+          state.unlockNotice = '';
+        } else {
+          state.screen = 'corrupted';
+          state.corruptedDetail = stored.error || '';
+        }
+        renderApp();
+      }
+
+      async function tryClearClipboard() {
+        timers.clipboardClear = null;
+        if (timers.clipboardTick) {
+          clearInterval(timers.clipboardTick);
+          timers.clipboardTick = null;
+        }
+        state.clipboardClearAt = 0;
+
+        if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+          updateSecurityStatusStrips();
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText('');
+          state.pendingClipboardClear = false;
+          updateSecurityStatusStrips();
+          showToast('Clipboard cleared.', 'info');
+        } catch (err) {
+          // Browsers often reject clipboard writeText when tab lacks focus.
+          state.pendingClipboardClear = true;
+          updateSecurityStatusStrips();
+        }
+      }
+
+      async function copyToClipboard(text, options) {
+        var opts = options || {};
+        if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+          showToast('Clipboard API unavailable in this browser context.', 'error');
+          return false;
+        }
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (err) {
+          showToast('Clipboard permission denied. Copy manually instead.', 'error');
+          return false;
+        }
+
+        if (opts.isPassword) {
+          if (timers.clipboardClear) clearTimeout(timers.clipboardClear);
+          if (timers.clipboardTick) clearInterval(timers.clipboardTick);
+          state.pendingClipboardClear = false;
+          state.clipboardClearAt = Date.now() + CLIPBOARD_CLEAR_MS;
+          timers.clipboardClear = setTimeout(tryClearClipboard, CLIPBOARD_CLEAR_MS);
+          timers.clipboardTick = setInterval(updateSecurityStatusStrips, 1000);
+          updateSecurityStatusStrips();
+          showToast('Password copied (clears in 20s).', 'success');
+        } else {
+          showToast(opts.label ? opts.label + ' copied.' : 'Copied to clipboard.', 'success');
+        }
+        return true;
+      }
+
+      function markCopyButtonFeedback(btn) {
+        if (!btn) return;
+        btn.classList.add('is-copied');
+        while (btn.firstChild) btn.removeChild(btn.firstChild);
+        btn.appendChild(createIcon('check', 18));
+        setTimeout(function () {
+          if (!btn.isConnected) return;
+          btn.classList.remove('is-copied');
+          while (btn.firstChild) btn.removeChild(btn.firstChild);
+          btn.appendChild(createIcon('copy', 18));
+        }, 1600);
+      }
+
+      function getFilteredSortedEntries() {
+        var q = state.searchQuery.trim().toLowerCase();
+        var list = [];
+        for (var i = 0; i < state.entries.length; i++) {
+          var e = state.entries[i];
+          if (!q) {
+            list.push(e);
+            continue;
+          }
+          var matches =
+            e.name.toLowerCase().indexOf(q) !== -1 ||
+            e.url.toLowerCase().indexOf(q) !== -1 ||
+            e.username.toLowerCase().indexOf(q) !== -1;
+          if (matches) {
+            list.push(e);
+          }
+        }
+        list.sort(function (a, b) {
+          var cmp = a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
+          if (cmp !== 0) return cmp;
+          return a.id.localeCompare(b.id);
+        });
+        return list;
+      }
+
+      function getSelectedEntry() {
+        if (!state.selectedId) return null;
+        for (var i = 0; i < state.entries.length; i++) {
+          if (state.entries[i].id === state.selectedId) {
+            return state.entries[i];
+          }
+        }
+        return null;
+      }
+
+      /* ======================================================================
+       * RENDERING
+       * ====================================================================== */
+      function showToast(message, variant) {
+        var root = document.getElementById('toast-root');
+        if (!root) return;
+        if (timers.toastHide) {
+          clearTimeout(timers.toastHide);
+          timers.toastHide = null;
+        }
+        while (root.firstChild) root.removeChild(root.firstChild);
+
+        var kind = variant || 'info';
+        var iconName = kind === 'success' ? 'checkCircle' : kind === 'error' ? 'error' : kind === 'warning' ? 'warning' : 'clock';
+
+        var toast = el('div', {
+          className: 'toast is-' + kind,
+          role: 'status'
+        }, [
+          el('span', { className: 'toast-icon' }, createIcon(iconName, 18)),
+          el('span', { className: 't-sm tabular', textContent: message }),
+          el('button', {
+            type: 'button',
+            className: 'btn-icon',
+            'aria-label': 'Dismiss notification',
+            onClick: function () {
+              while (root.firstChild) root.removeChild(root.firstChild);
+            }
+          }, createIcon('close', 16))
+        ]);
+        root.appendChild(toast);
+
+        timers.toastHide = setTimeout(function () {
+          while (root.firstChild) root.removeChild(root.firstChild);
+        }, 4200);
+      }
+
+      function createStrengthMeterElement(initialPassword) {
+        var bars = [];
+        for (var i = 0; i < 4; i++) {
+          bars.push(el('span', { className: 'strength-bar' }));
+        }
+        var labelEl = el('span', { className: 'strength-label is-empty', textContent: 'Empty' });
+        var hintEl = el('span', { className: 't-sm t-muted tabular', textContent: '' });
+
+        var container = el('div', {
+          className: 'strength-meter',
+          role: 'meter',
+          'aria-label': 'Password strength',
+          'aria-valuemin': '0',
+          'aria-valuemax': '4',
+          'aria-valuenow': '0'
+        }, [
+          el('div', { className: 'strength-bars' }, bars),
+          el('div', { className: 'strength-meta' }, [labelEl, hintEl])
+        ]);
+
+        container.update = function (pw) {
+          var est = estimatePasswordEntropy(pw);
+          container.setAttribute('aria-valuenow', String(est.score));
+          var barClass = est.level === 'weak' ? 'is-weak' : est.level === 'fair' ? 'is-fair' : est.level === 'strong' ? 'is-strong' : '';
+          for (var j = 0; j < 4; j++) {
+            bars[j].className = 'strength-bar' + (j < est.score && barClass ? ' ' + barClass : '');
+          }
+          labelEl.className = 'strength-label is-' + (est.level === 'empty' ? 'empty' : est.level);
+          labelEl.textContent = est.label;
+          hintEl.textContent = pw && pw.length ? ('~' + est.bits + ' bits · ' + pw.length + ' chars') : 'Enter a password';
+        };
+
+        container.update(initialPassword || '');
+        return container;
+      }
+
+      function createPasswordField(opts) {
+        var input = el('input', {
+          id: opts.id,
+          type: opts.initialVisible ? 'text' : 'password',
+          className: 'input mono input-with-trailing',
+          autocomplete: opts.autocomplete || 'off',
+          placeholder: opts.placeholder || '',
+          value: opts.value || ''
+        });
+        if (opts.ariaDescribedBy) {
+          input.setAttribute('aria-describedby', opts.ariaDescribedBy);
+        }
+
+        var toggleBtn = el('button', {
+          type: 'button',
+          className: 'btn-icon input-trailing-btn',
+          'aria-label': opts.initialVisible ? 'Hide password' : 'Show password',
+          onClick: function () {
+            var isPw = input.type === 'password';
+            input.type = isPw ? 'text' : 'password';
+            toggleBtn.setAttribute('aria-label', isPw ? 'Hide password' : 'Show password');
+            while (toggleBtn.firstChild) toggleBtn.removeChild(toggleBtn.firstChild);
+            toggleBtn.appendChild(createIcon(isPw ? 'eyeOff' : 'eye', 18));
+          }
+        }, createIcon(opts.initialVisible ? 'eyeOff' : 'eye', 18));
+
+        var wrap = el('div', { className: 'input-wrap' }, [input, toggleBtn]);
+        return { wrap: wrap, input: input, toggleBtn: toggleBtn };
+      }
+
+      function createThemeToggleButton() {
+        var isDark = state.theme === 'dark';
+        return el('button', {
+          type: 'button',
+          className: 'btn-icon',
+          'data-theme-toggle': 'true',
+          'aria-label': isDark ? 'Switch to light theme' : 'Switch to dark theme',
+          title: isDark ? 'Light theme' : 'Dark theme',
+          onClick: function () {
+            setTheme(state.theme === 'dark' ? 'light' : 'dark');
+          }
+        }, createIcon(isDark ? 'sun' : 'moon', 18));
+      }
+
+      function setButtonWorking(btn, isWorking, idleLabel) {
+        btn.disabled = isWorking;
+        while (btn.firstChild) btn.removeChild(btn.firstChild);
+        if (isWorking) {
+          btn.appendChild(createIcon('spinner', 18, 'icon-spin'));
+          btn.appendChild(el('span', { textContent: 'Working…' }));
+        } else {
+          btn.appendChild(el('span', { textContent: idleLabel }));
+        }
+      }
+
+      function renderFirstRun(root) {
+        var pwField = createPasswordField({
+          id: 'first-master-pw',
+          autocomplete: 'new-password',
+          placeholder: 'At least 10 characters'
+        });
+        var confirmField = createPasswordField({
+          id: 'first-confirm-pw',
+          autocomplete: 'new-password',
+          placeholder: 'Re-enter master password'
+        });
+
+        var meter = createStrengthMeterElement('');
+        var formError = el('div', {
+          className: 'field-error',
+          role: 'alert',
+          hidden: true
+        });
+        var submitBtn = el('button', {
+          type: 'submit',
+          className: 'btn btn-primary btn-full'
+        }, el('span', { textContent: 'Create vault' }));
+
+        function clearInlineError() {
+          formError.hidden = true;
+          pwField.input.classList.remove('is-invalid');
+          confirmField.input.classList.remove('is-invalid');
+        }
+
+        pwField.input.addEventListener('input', function () {
+          meter.update(pwField.input.value);
+          clearInlineError();
+        });
+
+        confirmField.input.addEventListener('input', clearInlineError);
+
+        var form = el('form', {
+          className: 'auth-form',
+          novalidate: true,
+          onSubmit: async function (e) {
+            e.preventDefault();
+            if (state.busy) return;
+            var pw = pwField.input.value;
+            var cpw = confirmField.input.value;
+
+            if (pw.length < MIN_MASTER_PASSWORD_LENGTH) {
+              pwField.input.classList.add('is-invalid');
+              showInlineError(formError, 'Master password must be at least 10 characters.');
+              pwField.input.focus();
+              return;
+            }
+            if (pw !== cpw) {
+              confirmField.input.classList.add('is-invalid');
+              showInlineError(formError, 'Passwords do not match.');
+              confirmField.input.focus();
+              return;
+            }
+
+            state.busy = true;
+            setButtonWorking(submitBtn, true, 'Create vault');
+            try {
+              var salt = new Uint8Array(SALT_BYTES);
+              globalThis.crypto.getRandomValues(salt);
+              var key = await deriveAesKey(pw, salt, PBKDF2_ITERATIONS);
+              var blob = await encryptVaultPayload(key, { entries: [] }, salt, PBKDF2_ITERATIONS);
+              writeStoredVaultBlob(blob);
+
+              pwField.input.value = '';
+              confirmField.input.value = '';
+              state.masterKey = key;
+              state.saltBytes = salt;
+              state.iterations = PBKDF2_ITERATIONS;
+              state.entries = [];
+              state.selectedId = null;
+              state.mode = 'empty';
+              state.screen = 'vault';
+              startSecurityTimers();
+              renderApp();
+              showToast('Vault created and encrypted locally.', 'success');
+            } catch (err) {
+              showInlineError(formError, err && err.message ? err.message : 'Unable to create vault.');
+            } finally {
+              state.busy = false;
+              if (submitBtn.isConnected) {
+                setButtonWorking(submitBtn, false, 'Create vault');
+              }
+            }
+          }
+        }, [
+          el('div', { className: 'field' }, [
+            el('label', { className: 'field-label', for: 'first-master-pw', textContent: 'Master password' }),
+            pwField.wrap
+          ]),
+          meter,
+          el('div', { className: 'field' }, [
+            el('label', { className: 'field-label', for: 'first-confirm-pw', textContent: 'Confirm master password' }),
+            confirmField.wrap
+          ]),
+          formError,
+          submitBtn
+        ]);
+
+        var card = el('div', { className: 'auth-card' }, [
+          el('header', { className: 'field' }, [
+            el('div', { className: 'auth-top' }, [
+              el('div', { className: 'brand-row' }, [
+                el('div', { className: 'brand-mark' }, createIcon('lock', 20)),
+                el('span', { className: 't-title', textContent: 'Vault' })
+              ]),
+              el('div', { className: 'sidebar-brand-actions' }, [
+                el('span', { className: 't-sm t-muted', textContent: 'Offline-first' }),
+                createThemeToggleButton()
+              ])
+            ]),
+            el('div', { className: 'field mt-sm' }, [
+              el('h1', { className: 't-headline', textContent: 'Create your vault' }),
+              el('p', {
+                className: 't-muted t-m0',
+                textContent: 'Choose a strong master password (minimum 10 characters) to encrypt your local vault.'
+              })
+            ])
+          ]),
+          el('div', { className: 'callout callout-warning', role: 'note' }, [
+            el('span', { className: 'callout-icon' }, createIcon('warning', 18)),
+            el('span', {
+              textContent: 'Your master password cannot be recovered or reset. If forgotten, encrypted data cannot be decrypted—keep regular encrypted backups.'
+            })
+          ]),
+          form,
+          el('div', { className: 'auth-divider' }, [
+            el('button', {
+              type: 'button',
+              className: 'btn btn-link',
+              onClick: function () {
+                openBackupImportDialog({ mode: 'restore' });
+              }
+            }, [
+              createIcon('upload', 18),
+              el('span', { textContent: 'Restore from backup file' })
+            ])
+          ])
+        ]);
+
+        root.appendChild(el('main', { className: 'auth-shell' }, card));
+        pwField.input.focus();
+      }
+
+      function showInlineError(container, message) {
+        while (container.firstChild) container.removeChild(container.firstChild);
+        container.appendChild(createIcon('error', 16));
+        container.appendChild(el('span', { textContent: message }));
+        container.hidden = false;
+      }
+
+      function renderUnlock(root) {
+        var pwField = createPasswordField({
+          id: 'unlock-master-pw',
+          autocomplete: 'current-password',
+          placeholder: 'Enter master password',
+          ariaDescribedBy: 'unlock-error'
+        });
+
+        var errEl = el('div', {
+          id: 'unlock-error',
+          className: 'field-error',
+          role: 'alert',
+          hidden: true
+        });
+
+        var submitBtn = el('button', {
+          type: 'submit',
+          className: 'btn btn-primary btn-full'
+        }, el('span', { textContent: 'Unlock' }));
+
+        pwField.input.addEventListener('input', function () {
+          errEl.hidden = true;
+          pwField.input.classList.remove('is-invalid');
+          pwField.input.removeAttribute('aria-invalid');
+        });
+
+        var form = el('form', {
+          className: 'auth-form',
+          novalidate: true,
+          onSubmit: async function (e) {
+            e.preventDefault();
+            if (state.busy) return;
+            var pw = pwField.input.value;
+            if (!pw) {
+              pwField.input.classList.add('is-invalid');
+              pwField.input.setAttribute('aria-invalid', 'true');
+              showInlineError(errEl, 'Enter your master password.');
+              pwField.input.focus();
+              return;
+            }
+
+            var stored = readStoredVaultBlob();
+            if (stored.status === 'corrupted') {
+              state.screen = 'corrupted';
+              state.corruptedDetail = stored.error;
+              renderApp();
+              return;
+            }
+            if (stored.status === 'empty') {
+              state.screen = 'first-run';
+              renderApp();
+              return;
+            }
+
+            state.busy = true;
+            setButtonWorking(submitBtn, true, 'Unlock');
+            try {
+              var unlocked = await decryptVaultBlob(stored.blob, pw);
+              pwField.input.value = '';
+              state.masterKey = unlocked.key;
+              state.saltBytes = unlocked.saltBytes;
+              state.iterations = unlocked.iterations;
+              state.entries = unlocked.entries;
+              state.unlockNotice = '';
+              var sorted = getFilteredSortedEntries();
+              state.selectedId = sorted.length ? sorted[0].id : null;
+              state.mode = sorted.length ? 'detail' : 'empty';
+              state.mobileView = 'list';
+              state.screen = 'vault';
+              startSecurityTimers();
+              renderApp();
+            } catch (err) {
+              pwField.input.classList.add('is-invalid');
+              pwField.input.setAttribute('aria-invalid', 'true');
+              showInlineError(errEl, 'Incorrect master password. Please try again.');
+              pwField.input.select();
+            } finally {
+              state.busy = false;
+              if (submitBtn.isConnected) {
+                setButtonWorking(submitBtn, false, 'Unlock');
+              }
+            }
+          }
+        }, [
+          el('div', { className: 'field' }, [
+            el('label', { className: 'field-label', for: 'unlock-master-pw', textContent: 'Master password' }),
+            pwField.wrap,
+            errEl
+          ]),
+          submitBtn
+        ]);
+
+        var children = [
+          el('div', { className: 'flex-end' }, createThemeToggleButton()),
+          el('header', { className: 'auth-center-header' }, [
+            el('div', { className: 'brand-mark is-lg' }, createIcon('lock', 22)),
+            el('div', { className: 'field' }, [
+              el('h1', { className: 't-headline', textContent: 'Unlock Vault' }),
+              el('p', {
+                className: 't-sm t-muted t-m0',
+                textContent: state.unlockNotice || 'Local vault encrypted · Auto-locks when idle or hidden'
+              })
+            ])
+          ]),
+          form
+        ];
+
+        var card = el('div', { className: 'auth-card is-narrow' }, children);
+        root.appendChild(el('main', { className: 'auth-shell' }, card));
+        pwField.input.focus();
+      }
+
+      function renderCorrupted(root) {
+        var card = el('div', { className: 'auth-card' }, [
+          el('div', { className: 'auth-top' }, [
+            el('div', { className: 'brand-row' }, [
+              el('div', { className: 'brand-mark' }, createIcon('error', 20)),
+              el('span', { className: 't-title', textContent: 'Vault' })
+            ]),
+            createThemeToggleButton()
+          ]),
+          el('div', { className: 'field' }, [
+            el('h1', { className: 't-headline', textContent: 'Encrypted storage is corrupted' }),
+            el('p', {
+              className: 't-muted t-m0',
+              textContent: state.corruptedDetail || 'The encrypted vault blob in browser storage failed validation.'
+            })
+          ]),
+          el('div', { className: 'callout callout-error', role: 'alert' }, [
+            el('span', { className: 'callout-icon' }, createIcon('warning', 18)),
+            el('span', {
+              textContent: 'Do not reset unless you have an encrypted .vault backup or no longer need the stored data.'
+            })
+          ]),
+          el('div', { className: 'auth-form' }, [
+            el('button', {
+              type: 'button',
+              className: 'btn btn-primary btn-full',
+              onClick: function () {
+                openBackupImportDialog({ mode: 'restore' });
+              }
+            }, [
+              createIcon('upload', 18),
+              el('span', { textContent: 'Restore from backup file' })
+            ]),
+            el('button', {
+              type: 'button',
+              className: 'btn btn-destructive btn-full',
+              onClick: openResetCorruptedDialog
+            }, [
+              createIcon('trash', 18),
+              el('span', { textContent: 'Reset corrupted vault' })
+            ])
+          ])
+        ]);
+
+        root.appendChild(el('main', { className: 'auth-shell' }, card));
+      }
+
+      function renderUnsupported(root) {
+        var card = el('div', { className: 'auth-card' }, [
+          el('div', { className: 'brand-row' }, [
+            el('div', { className: 'brand-mark' }, createIcon('error', 20)),
+            el('span', { className: 't-title', textContent: 'Vault' })
+          ]),
+          el('div', { className: 'field' }, [
+            el('h1', { className: 't-headline', textContent: 'Web Crypto API unavailable' }),
+            el('p', {
+              className: 't-muted t-m0',
+              textContent: 'Vault requires window.crypto.subtle and crypto.getRandomValues. Open this file in a modern browser over file://, localhost, or HTTPS.'
+            })
+          ])
+        ]);
+        root.appendChild(el('main', { className: 'auth-shell' }, card));
+      }
+
+      function updateSecurityStatusStrips() {
+        var wrap = document.getElementById('status-strip-wrap');
+        if (!wrap || state.screen !== 'vault') return;
+        while (wrap.firstChild) wrap.removeChild(wrap.firstChild);
+
+        var now = Date.now();
+        var idleRemaining = Math.max(0, Math.ceil((state.lastActivityAt + IDLE_LOCK_MS - now) / 1000));
+        if (idleRemaining <= Math.floor(IDLE_WARN_MS / 1000)) {
+          wrap.appendChild(el('div', { className: 'status-strip is-warning', role: 'status' }, [
+            el('div', { className: 'status-strip-left' }, [
+              createIcon('clock', 16),
+              el('span', {
+                className: 'tabular',
+                textContent: 'Auto-locking in ' + idleRemaining + 's due to inactivity'
+              })
+            ]),
+            el('button', {
+              type: 'button',
+              className: 'btn btn-link btn-sm',
+              onClick: function () {
+                state.lastActivityAt = Date.now();
+                updateSecurityStatusStrips();
+              }
+            }, el('span', { textContent: 'Stay unlocked' }))
+          ]));
+        }
+
+        if (state.clipboardClearAt > now) {
+          var clipSec = Math.max(1, Math.ceil((state.clipboardClearAt - now) / 1000));
+          wrap.appendChild(el('div', { className: 'status-strip', role: 'status' }, [
+            el('div', { className: 'status-strip-left' }, [
+              el('span', { className: 'icon-success' }, createIcon('checkCircle', 16)),
+              el('span', { className: 't-muted', textContent: 'Clipboard active' })
+            ]),
+            el('div', { className: 'status-strip-right' }, [
+              el('span', { className: 'tabular', textContent: 'Clears in ' + clipSec + 's' }),
+              el('button', {
+                type: 'button',
+                className: 'btn btn-link btn-sm',
+                onClick: tryClearClipboard
+              }, el('span', { textContent: 'Clear now' }))
+            ])
+          ]));
+        } else if (state.pendingClipboardClear) {
+          wrap.appendChild(el('div', { className: 'status-strip is-warning', role: 'status' }, [
+            el('div', { className: 'status-strip-left' }, [
+              createIcon('warning', 16),
+              el('span', { textContent: 'Clipboard clear pending — click Clear now' })
+            ]),
+            el('button', {
+              type: 'button',
+              className: 'btn btn-link btn-sm',
+              onClick: tryClearClipboard
+            }, el('span', { textContent: 'Clear now' }))
+          ]));
+        }
+
+        wrap.hidden = wrap.childElementCount === 0;
+      }
+
+      function renderSidebarListOnly() {
+        var listContainer = document.getElementById('entry-list-wrap');
+        var countEl = document.getElementById('entry-count');
+        if (!listContainer || !countEl) return;
+
+        var filtered = getFilteredSortedEntries();
+        if (state.searchQuery.trim()) {
+          countEl.textContent = filtered.length + (filtered.length === 1 ? ' match' : ' matches');
+        } else {
+          countEl.textContent = state.entries.length + (state.entries.length === 1 ? ' entry' : ' entries');
+        }
+
+        while (listContainer.firstChild) listContainer.removeChild(listContainer.firstChild);
+
+        if (state.entries.length === 0) {
+          listContainer.appendChild(el('div', { className: 'sidebar-empty' }, [
+            createIcon('lock', 24),
+            el('p', { className: 't-title text-strong', textContent: 'Vault is empty' }),
+            el('p', { className: 't-sm t-m0', textContent: 'Add an entry or import a backup.' })
+          ]));
+          return;
+        }
+
+        if (filtered.length === 0) {
+          listContainer.appendChild(el('div', { className: 'sidebar-empty' }, [
+            createIcon('search', 24),
+            el('p', { className: 't-title text-strong', textContent: 'No search results' }),
+            el('p', {
+              className: 't-sm t-m0 t-wrap',
+              textContent: 'No entries match "' + state.searchQuery.trim() + '".'
+            }),
+            el('button', {
+              type: 'button',
+              className: 'btn btn-secondary btn-sm mt-sm',
+              onClick: function () {
+                state.searchQuery = '';
+                var searchInput = document.getElementById('sidebar-search');
+                if (searchInput) searchInput.value = '';
+                renderSidebarListOnly();
+                renderDetailPaneOnly();
+              }
+            }, el('span', { textContent: 'Clear search' }))
+          ]));
+          return;
+        }
+
+        var ul = el('ul', {
+          className: 'entry-list',
+          role: 'listbox',
+          'aria-label': 'Vault entries',
+          onKeydown: function (e) {
+            if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+            var buttons = ul.querySelectorAll('button[role="option"]');
+            var idx = Array.prototype.indexOf.call(buttons, document.activeElement);
+            if (idx === -1) return;
+            e.preventDefault();
+            var nextIdx = e.key === 'ArrowDown'
+              ? Math.min(buttons.length - 1, idx + 1)
+              : Math.max(0, idx - 1);
+            buttons[nextIdx].focus();
+          }
+        });
+
+        for (var i = 0; i < filtered.length; i++) {
+          (function (entry) {
+            var isSelected = (state.mode === 'detail' || state.mode === 'edit') && state.selectedId === entry.id;
+            var subtitle = entry.username || entry.url || 'No username';
+            var btn = el('button', {
+              type: 'button',
+              className: 'entry-item-btn',
+              role: 'option',
+              'aria-selected': isSelected ? 'true' : 'false',
+              onClick: function () {
+                state.selectedId = entry.id;
+                state.mode = 'detail';
+                state.revealedDetailPassword = false;
+                state.generator.open = false;
+                state.mobileView = 'detail';
+                syncWorkspaceMobileClass();
+                renderSidebarListOnly();
+                renderDetailPaneOnly();
+              }
+            }, [
+              isSelected ? el('span', { className: 'entry-item-bar', 'aria-hidden': 'true' }) : null,
+              el('span', { className: 'entry-avatar', textContent: getInitials(entry.name) }),
+              el('div', { className: 'entry-item-text' }, [
+                el('span', { className: 'entry-item-name', textContent: entry.name }),
+                el('span', { className: 'entry-item-sub', textContent: subtitle })
+              ]),
+              el('span', { className: 'entry-item-chevron' }, createIcon('chevronRight', 18))
+            ]);
+            ul.appendChild(el('li', null, btn));
+          })(filtered[i]);
+        }
+
+        listContainer.appendChild(ul);
+      }
+
+      function syncWorkspaceMobileClass() {
+        var ws = document.getElementById('vault-workspace');
+        if (!ws) return;
+        ws.classList.toggle('is-mobile-detail', state.mobileView === 'detail');
+      }
+
+      function renderDetailPaneOnly() {
+        var detailScroll = document.getElementById('detail-scroll');
+        var mobileBar = document.getElementById('mobile-detail-bar');
+        if (!detailScroll || !mobileBar) return;
+
+        while (detailScroll.firstChild) detailScroll.removeChild(detailScroll.firstChild);
+        while (mobileBar.firstChild) mobileBar.removeChild(mobileBar.firstChild);
+
+        var entry = getSelectedEntry();
+        if (state.mode === 'detail' && !entry) {
+          state.mode = 'empty';
+        }
+
+        // Mobile contextual top bar
+        var backBtn = el('button', {
+          type: 'button',
+          className: 'btn btn-ghost',
+          'aria-label': 'Back to entries',
+          onClick: function () {
+            state.mobileView = 'list';
+            state.revealedDetailPassword = false;
+            state.generator.open = false;
+            syncWorkspaceMobileClass();
+          }
+        }, [
+          createIcon('arrowLeft', 18),
+          el('span', { textContent: 'Vault' })
+        ]);
+        mobileBar.appendChild(backBtn);
+
+        if (state.mode === 'detail' && entry) {
+          mobileBar.appendChild(el('button', {
+            type: 'button',
+            className: 'btn btn-link',
+            onClick: function () {
+              state.mode = 'edit';
+              state.generator.open = false;
+              renderDetailPaneOnly();
+            }
+          }, el('span', { textContent: 'Edit' })));
+        }
+
+        if (state.mode === 'create' || (state.mode === 'edit' && entry)) {
+          detailScroll.appendChild(renderEntryForm(state.mode === 'edit' ? entry : null));
+          return;
+        }
+
+        if (state.mode === 'detail' && entry) {
+          detailScroll.appendChild(renderEntryDetail(entry));
+          return;
+        }
+
+        // Empty state in detail pane
+        var hasEntries = state.entries.length > 0;
+        var emptyView = el('div', { className: 'detail-empty' }, [
+          el('div', { className: 'detail-empty-icon' }, createIcon(hasEntries ? 'key' : 'unlock', 22)),
+          el('h1', {
+            className: 't-headline',
+            textContent: hasEntries ? 'Select an entry' : 'No entries yet'
+          }),
+          el('p', {
+            className: 't-muted t-m0',
+            textContent: hasEntries
+              ? 'Choose a credential from the list to inspect or copy details, or create a new entry.'
+              : 'Your vault is empty. Add your first login or import an encrypted .vault backup.'
+          }),
+          el('div', { className: 'flex-center-wrap' }, [
+            el('button', {
+              type: 'button',
+              className: 'btn btn-primary',
+              onClick: startCreateEntry
+            }, [
+              createIcon('plus', 18),
+              el('span', { textContent: 'New entry' })
+            ]),
+            !hasEntries ? el('button', {
+              type: 'button',
+              className: 'btn btn-secondary',
+              onClick: function () {
+                openBackupImportDialog({ mode: 'merge' });
+              }
+            }, [
+              createIcon('upload', 18),
+              el('span', { textContent: 'Import backup' })
+            ]) : null
+          ])
+        ]);
+
+        detailScroll.appendChild(emptyView);
+      }
+
+      function renderEntryDetail(entry) {
+        var safeUrl = sanitizeUrl(entry.url);
+        var pwEst = estimatePasswordEntropy(entry.password || '');
+
+        var header = el('header', { className: 'detail-header' }, [
+          el('div', { className: 'detail-identity' }, [
+            el('div', { className: 'detail-avatar', textContent: getInitials(entry.name) }),
+            el('div', { className: 'detail-title-group' }, [
+              el('h1', { className: 't-display', textContent: entry.name }),
+              el('span', {
+                className: 't-sm t-muted tabular',
+                textContent: 'Updated ' + formatDate(entry.updatedAt)
+              })
+            ])
+          ]),
+          el('div', { className: 'detail-actions' }, [
+            el('button', {
+              type: 'button',
+              className: 'btn btn-secondary',
+              onClick: function () {
+                state.mode = 'edit';
+                state.generator.open = false;
+                renderDetailPaneOnly();
+              }
+            }, [
+              createIcon('edit', 18),
+              el('span', { textContent: 'Edit' })
+            ]),
+            el('button', {
+              type: 'button',
+              className: 'btn btn-destructive',
+              onClick: function () {
+                openDeleteDialog(entry);
+              }
+            }, [
+              createIcon('trash', 18),
+              el('span', { textContent: 'Delete' })
+            ])
+          ])
+        ]);
+
+        // Website card
+        var websiteActions = [];
+        if (safeUrl) {
+          var openLink = el('a', {
+            href: safeUrl,
+            target: '_blank',
+            rel: 'noopener noreferrer',
+            className: 'btn-icon',
+            'aria-label': 'Open website in new tab',
+            title: 'Open website'
+          }, createIcon('externalLink', 18));
+          websiteActions.push(openLink);
+        }
+        if (entry.url) {
+          var copyUrlBtn = el('button', {
+            type: 'button',
+            className: 'btn-icon',
+            'aria-label': 'Copy website URL',
+            title: 'Copy website URL',
+            onClick: async function () {
+              if (await copyToClipboard(entry.url, { label: 'Website URL' })) {
+                markCopyButtonFeedback(copyUrlBtn);
+              }
+            }
+          }, createIcon('copy', 18));
+          websiteActions.push(copyUrlBtn);
+        }
+
+        var websiteCard = el('article', { className: 'field-card' }, [
+          el('div', { className: 'field-card-body' }, [
+            el('span', { className: 't-label-sm', textContent: 'Website' }),
+            el('span', {
+              className: 'field-card-value' + (entry.url ? '' : ' is-empty'),
+              textContent: entry.url ? entry.url : 'Not provided'
+            })
+          ]),
+          websiteActions.length ? el('div', { className: 'field-card-actions' }, websiteActions) : null
+        ]);
+
+        // Username card
+        var copyUserBtn = entry.username ? el('button', {
+          type: 'button',
+          className: 'btn-icon',
+          'aria-label': 'Copy username',
+          title: 'Copy username',
+          onClick: async function () {
+            if (await copyToClipboard(entry.username, { label: 'Username' })) {
+              markCopyButtonFeedback(copyUserBtn);
+            }
+          }
+        }, createIcon('copy', 18)) : null;
+
+        var usernameCard = el('article', { className: 'field-card' }, [
+          el('div', { className: 'field-card-body' }, [
+            el('span', { className: 't-label-sm', textContent: 'Username' }),
+            el('span', {
+              className: 'field-card-value' + (entry.username ? '' : ' is-empty'),
+              textContent: entry.username ? entry.username : 'Not provided'
+            })
+          ]),
+          copyUserBtn ? el('div', { className: 'field-card-actions' }, copyUserBtn) : null
+        ]);
+
+        // Password card
+        var hasPw = Boolean(entry.password);
+        var maskDots = hasPw ? '\u2022'.repeat(Math.min(28, Math.max(8, entry.password.length))) : '';
+        var pwValueEl = el('span', {
+          className: 'field-card-value mono' + (hasPw ? (state.revealedDetailPassword ? '' : ' is-masked') : ' is-empty'),
+          textContent: hasPw ? (state.revealedDetailPassword ? entry.password : maskDots) : 'Not set'
+        });
+
+        var pwActions = [];
+        if (hasPw) {
+          var revealBtn = el('button', {
+            type: 'button',
+            className: 'btn-icon',
+            'aria-label': state.revealedDetailPassword ? 'Hide password' : 'Show password',
+            title: state.revealedDetailPassword ? 'Hide password' : 'Show password',
+            onClick: function () {
+              state.revealedDetailPassword = !state.revealedDetailPassword;
+              pwValueEl.textContent = state.revealedDetailPassword ? entry.password : maskDots;
+              pwValueEl.classList.toggle('is-masked', !state.revealedDetailPassword);
+              revealBtn.setAttribute('aria-label', state.revealedDetailPassword ? 'Hide password' : 'Show password');
+              revealBtn.setAttribute('title', state.revealedDetailPassword ? 'Hide password' : 'Show password');
+              while (revealBtn.firstChild) revealBtn.removeChild(revealBtn.firstChild);
+              revealBtn.appendChild(createIcon(state.revealedDetailPassword ? 'eyeOff' : 'eye', 18));
+            }
+          }, createIcon(state.revealedDetailPassword ? 'eyeOff' : 'eye', 18));
+          pwActions.push(revealBtn);
+
+          var copyPwBtn = el('button', {
+            type: 'button',
+            className: 'btn-icon',
+            'aria-label': 'Copy password',
+            title: 'Copy password',
+            onClick: async function () {
+              if (await copyToClipboard(entry.password, { isPassword: true })) {
+                markCopyButtonFeedback(copyPwBtn);
+              }
+            }
+          }, createIcon('copy', 18));
+          pwActions.push(copyPwBtn);
+        }
+
+        var pwHeadChildren = [el('span', { className: 't-label-sm', textContent: 'Password' })];
+        if (hasPw) {
+          var pillClass = pwEst.level === 'weak' ? 'is-weak' : pwEst.level === 'fair' ? 'is-fair' : 'is-strong';
+          pwHeadChildren.push(el('span', {
+            className: 'strength-pill tabular ' + pillClass,
+            textContent: pwEst.label + ' (~' + pwEst.bits + ' bits)'
+          }));
+        }
+
+        var passwordCard = el('article', { className: 'field-card' }, [
+          el('div', { className: 'field-card-body' }, [
+            el('div', { className: 'field-card-head' }, pwHeadChildren),
+            pwValueEl
+          ]),
+          pwActions.length ? el('div', { className: 'field-card-actions' }, pwActions) : null
+        ]);
+
+        // Notes card
+        var notesCard = el('article', { className: 'field-card is-block' }, [
+          el('span', { className: 't-label-sm', textContent: 'Notes' }),
+          entry.notes
+            ? el('p', { className: 'field-card-notes', textContent: entry.notes })
+            : el('span', { className: 'field-card-value is-empty', textContent: 'No notes' })
+        ]);
+
+        var desktopFooter = el('div', { className: 'desktop-updated-row' }, [
+          el('span', {
+            className: 't-sm t-muted tabular',
+            textContent: 'Updated ' + formatDate(entry.updatedAt)
+          })
+        ]);
+
+        var mobileDeleteFooter = el('div', { className: 'mobile-delete-row' }, [
+          el('span', {
+            className: 't-sm t-muted tabular',
+            textContent: 'Updated ' + formatDate(entry.updatedAt)
+          }),
+          el('button', {
+            type: 'button',
+            className: 'btn btn-destructive',
+            onClick: function () {
+              openDeleteDialog(entry);
+            }
+          }, [
+            createIcon('trash', 18),
+            el('span', { textContent: 'Delete' })
+          ])
+        ]);
+
+        return el('div', { className: 'detail-container' }, [
+          header,
+          el('section', { className: 'cards-stack', 'aria-label': 'Entry credentials' }, [
+            websiteCard,
+            usernameCard,
+            passwordCard,
+            notesCard
+          ]),
+          desktopFooter,
+          mobileDeleteFooter
+        ]);
+      }
+
+      function renderEntryForm(existingEntry) {
+        var isEdit = Boolean(existingEntry);
+        var nameInput = el('input', {
+          id: 'entry-name',
+          type: 'text',
+          className: 'input',
+          placeholder: 'e.g. GitHub',
+          value: isEdit ? existingEntry.name : ''
+        });
+        var urlInput = el('input', {
+          id: 'entry-url',
+          type: 'url',
+          className: 'input',
+          placeholder: 'https://example.com',
+          value: isEdit ? existingEntry.url : ''
+        });
+        var userInput = el('input', {
+          id: 'entry-username',
+          type: 'text',
+          className: 'input',
+          placeholder: 'name@example.com',
+          value: isEdit ? existingEntry.username : ''
+        });
+
+        var pwField = createPasswordField({
+          id: 'entry-password',
+          placeholder: 'Enter or generate a password',
+          value: isEdit ? existingEntry.password : '',
+          initialVisible: false
+        });
+
+        var notesInput = el('textarea', {
+          id: 'entry-notes',
+          className: 'textarea',
+          placeholder: 'Recovery details, account notes…',
+          value: isEdit ? existingEntry.notes : ''
+        });
+
+        var meter = createStrengthMeterElement(pwField.input.value);
+        pwField.input.addEventListener('input', function () {
+          meter.update(pwField.input.value);
+        });
+
+        var formError = el('div', {
+          className: 'field-error',
+          role: 'alert',
+          hidden: true
+        });
+        nameInput.addEventListener('input', function () {
+          formError.hidden = true;
+          nameInput.classList.remove('is-invalid');
+        });
+
+        // Inline Password Generator Panel
+        if (!state.generator.preview) {
+          state.generator.preview = generatePassword(state.generator);
+        }
+        var genPanel = el('section', {
+          className: 'generator-panel',
+          'aria-label': 'Password generator',
+          hidden: !state.generator.open
+        });
+
+        var previewEl = el('div', {
+          id: 'gen-preview',
+          className: 'generator-preview-box',
+          textContent: state.generator.preview
+        });
+        var lenValEl = el('span', {
+          className: 'mono t-sm tabular gen-len-val',
+          textContent: String(state.generator.length)
+        });
+        var lenSlider = el('input', {
+          id: 'gen-length',
+          type: 'range',
+          className: 'range-input',
+          min: '8',
+          max: '64',
+          step: '1',
+          value: String(state.generator.length),
+          'aria-label': 'Password length'
+        });
+
+        function refreshGeneratorPreview() {
+          state.generator.preview = generatePassword(state.generator);
+          previewEl.textContent = state.generator.preview;
+        }
+
+        lenSlider.addEventListener('input', function () {
+          state.generator.length = parseInt(lenSlider.value, 10);
+          lenValEl.textContent = String(state.generator.length);
+          refreshGeneratorPreview();
+        });
+
+        function makeCharsetCheckbox(key, labelText) {
+          var cb = el('input', {
+            type: 'checkbox',
+            checked: state.generator[key]
+          });
+          cb.addEventListener('change', function () {
+            var activeCount =
+              (state.generator.lower ? 1 : 0) +
+              (state.generator.upper ? 1 : 0) +
+              (state.generator.digits ? 1 : 0) +
+              (state.generator.symbols ? 1 : 0);
+            if (!cb.checked && activeCount <= 1) {
+              cb.checked = true;
+              showToast('At least one character set must stay enabled.', 'warning');
+              return;
+            }
+            state.generator[key] = cb.checked;
+            refreshGeneratorPreview();
+          });
+          return el('label', { className: 'check-label' }, [
+            cb,
+            el('span', { textContent: labelText })
+          ]);
+        }
+
+        genPanel.appendChild(previewEl);
+        genPanel.appendChild(el('div', { className: 'field' }, [
+          el('div', { className: 'flex-between' }, [
+            el('label', { className: 'field-label', for: 'gen-length', textContent: 'Length' }),
+            lenValEl
+          ]),
+          el('div', { className: 'slider-row' }, [
+            el('span', { className: 't-sm t-muted tabular', textContent: '8' }),
+            lenSlider,
+            el('span', { className: 't-sm t-muted tabular', textContent: '64' })
+          ])
+        ]));
+        genPanel.appendChild(el('div', { className: 'charset-grid' }, [
+          makeCharsetCheckbox('lower', 'Lowercase'),
+          makeCharsetCheckbox('upper', 'Uppercase'),
+          makeCharsetCheckbox('digits', 'Digits'),
+          makeCharsetCheckbox('symbols', 'Symbols')
+        ]));
+        genPanel.appendChild(el('div', { className: 'generator-footer' }, [
+          el('span', {
+            className: 'field-hint',
+            textContent: 'Excludes look-alikes (0/O, 1/l/I) · CSPRNG'
+          }),
+          el('div', { className: 'generator-actions' }, [
+            el('button', {
+              type: 'button',
+              className: 'btn btn-subtle',
+              onClick: refreshGeneratorPreview
+            }, [
+              createIcon('refresh', 16),
+              el('span', { textContent: 'Regenerate' })
+            ]),
+            el('button', {
+              type: 'button',
+              className: 'btn btn-primary',
+              onClick: function () {
+                pwField.input.value = state.generator.preview;
+                pwField.input.type = 'text';
+                pwField.toggleBtn.setAttribute('aria-label', 'Hide password');
+                while (pwField.toggleBtn.firstChild) pwField.toggleBtn.removeChild(pwField.toggleBtn.firstChild);
+                pwField.toggleBtn.appendChild(createIcon('eyeOff', 18));
+                meter.update(pwField.input.value);
+                showToast('Generated password applied.', 'info');
+              }
+            }, el('span', { textContent: 'Use this' }))
+          ])
+        ]));
+
+        var genToggleBtn = el('button', {
+          type: 'button',
+          className: 'btn btn-accent-outline',
+          'aria-expanded': state.generator.open ? 'true' : 'false',
+          onClick: function () {
+            state.generator.open = !state.generator.open;
+            genPanel.hidden = !state.generator.open;
+            genToggleBtn.setAttribute('aria-expanded', state.generator.open ? 'true' : 'false');
+            if (state.generator.open) {
+              refreshGeneratorPreview();
+            }
+          }
+        }, [
+          createIcon('refresh', 18),
+          el('span', { textContent: 'Generate' })
+        ]);
+
+        var saveBtn = el('button', {
+          type: 'submit',
+          className: 'btn btn-primary'
+        }, el('span', { textContent: 'Save entry' }));
+
+        var cancelBtn = el('button', {
+          type: 'button',
+          className: 'btn btn-secondary',
+          onClick: function () {
+            state.generator.open = false;
+            if (isEdit) {
+              state.mode = 'detail';
+            } else {
+              var sorted = getFilteredSortedEntries();
+              if (sorted.length) {
+                state.selectedId = sorted[0].id;
+                state.mode = 'detail';
+                state.mobileView = 'list';
+              } else {
+                state.mode = 'empty';
+                state.mobileView = 'list';
+              }
+            }
+            syncWorkspaceMobileClass();
+            renderSidebarListOnly();
+            renderDetailPaneOnly();
+          }
+        }, el('span', { textContent: 'Cancel' }));
+
+        var form = el('form', {
+          className: 'detail-container',
+          novalidate: true,
+          onSubmit: async function (e) {
+            e.preventDefault();
+            if (state.busy) return;
+            var cleanName = nameInput.value.trim();
+            if (!cleanName) {
+              nameInput.classList.add('is-invalid');
+              showInlineError(formError, 'Entry name is required.');
+              nameInput.focus();
+              return;
+            }
+
+            var rawUrl = urlInput.value.trim();
+            if (rawUrl && !sanitizeUrl(rawUrl)) {
+              urlInput.classList.add('is-invalid');
+              showInlineError(formError, 'Website URL must use http:// or https://.');
+              urlInput.focus();
+              return;
+            }
+
+            var now = Date.now();
+            var nextEntries = state.entries.slice();
+            var targetId;
+
+            if (isEdit) {
+              targetId = existingEntry.id;
+              for (var idx = 0; idx < nextEntries.length; idx++) {
+                if (nextEntries[idx].id === targetId) {
+                  nextEntries[idx] = {
+                    id: targetId,
+                    name: cleanName,
+                    url: rawUrl,
+                    username: userInput.value.trim(),
+                    password: pwField.input.value,
+                    notes: notesInput.value,
+                    updatedAt: now
+                  };
+                  break;
+                }
+              }
+            } else {
+              targetId = generateId();
+              nextEntries.push({
+                id: targetId,
+                name: cleanName,
+                url: rawUrl,
+                username: userInput.value.trim(),
+                password: pwField.input.value,
+                notes: notesInput.value,
+                updatedAt: now
+              });
+            }
+
+            state.busy = true;
+            setButtonWorking(saveBtn, true, 'Save entry');
+            var prevEntries = state.entries;
+            try {
+              state.entries = nextEntries;
+              await persistCurrentVault();
+              if (state.screen !== 'vault') return;
+              state.selectedId = targetId;
+              state.mode = 'detail';
+              state.revealedDetailPassword = false;
+              state.generator.open = false;
+              state.mobileView = 'detail';
+              syncWorkspaceMobileClass();
+              renderSidebarListOnly();
+              renderDetailPaneOnly();
+              showToast(isEdit ? 'Entry saved.' : 'Entry added.', 'success');
+            } catch (err) {
+              state.entries = prevEntries;
+              showInlineError(formError, err && err.message ? err.message : 'Unable to save entry.');
+            } finally {
+              state.busy = false;
+              if (saveBtn.isConnected) {
+                setButtonWorking(saveBtn, false, 'Save entry');
+              }
+            }
+          }
+        }, [
+          el('header', null, [
+            el('h1', { className: 't-headline', textContent: isEdit ? 'Edit entry' : 'New entry' })
+          ]),
+          el('div', { className: 'form-grid-2' }, [
+            el('div', { className: 'field' }, [
+              el('label', { className: 'field-label', for: 'entry-name', textContent: 'Name' }),
+              nameInput
+            ]),
+            el('div', { className: 'field' }, [
+              el('label', { className: 'field-label', for: 'entry-url', textContent: 'Website URL' }),
+              urlInput
+            ])
+          ]),
+          el('div', { className: 'field' }, [
+            el('label', { className: 'field-label', for: 'entry-username', textContent: 'Username' }),
+            userInput
+          ]),
+          el('div', { className: 'field' }, [
+            el('label', { className: 'field-label', for: 'entry-password', textContent: 'Password' }),
+            el('div', { className: 'password-row' }, [
+              pwField.wrap,
+              genToggleBtn
+            ])
+          ]),
+          meter,
+          genPanel,
+          el('div', { className: 'field' }, [
+            el('label', { className: 'field-label', for: 'entry-notes', textContent: 'Notes' }),
+            notesInput
+          ]),
+          formError,
+          el('footer', { className: 'form-footer' }, [cancelBtn, saveBtn])
+        ]);
+
+        urlInput.addEventListener('input', function () {
+          formError.hidden = true;
+          urlInput.classList.remove('is-invalid');
+        });
+
+        setTimeout(function () {
+          if (nameInput.isConnected && !isEdit) nameInput.focus();
+        }, 0);
+
+        return form;
+      }
+
+      function startCreateEntry() {
+        state.mode = 'create';
+        state.revealedDetailPassword = false;
+        state.generator.open = false;
+        state.mobileView = 'detail';
+        syncWorkspaceMobileClass();
+        renderSidebarListOnly();
+        renderDetailPaneOnly();
+      }
+
+      function renderVaultWorkspace(root) {
+        var searchInput = el('input', {
+          id: 'sidebar-search',
+          type: 'search',
+          className: 'input input-with-leading',
+          placeholder: 'Search name, URL, or username…',
+          value: state.searchQuery,
+          'aria-label': 'Search vault entries'
+        });
+
+        searchInput.addEventListener('input', function () {
+          state.searchQuery = searchInput.value;
+          renderSidebarListOnly();
+        });
+
+        var sidebar = el('aside', { className: 'sidebar' }, [
+          el('div', { className: 'sidebar-header' }, [
+            el('div', { className: 'sidebar-brand-bar' }, [
+              el('div', { className: 'brand-row' }, [
+                el('span', { className: 'icon-accent' }, createIcon('lock', 20)),
+                el('span', { className: 't-title', textContent: 'Vault' })
+              ]),
+              el('div', { className: 'sidebar-brand-actions' }, [
+                el('span', { id: 'entry-count', className: 't-sm t-muted tabular' }),
+                createThemeToggleButton(),
+                el('button', {
+                  type: 'button',
+                  className: 'btn btn-ghost btn-sm mobile-lock-btn',
+                  'aria-label': 'Lock vault',
+                  onClick: function () {
+                    lockVault('Vault locked.');
+                  }
+                }, [
+                  createIcon('lock', 16),
+                  el('span', { textContent: 'Lock' })
+                ])
+              ])
+            ]),
+            el('div', { className: 'input-wrap' }, [
+              el('span', { className: 'input-leading-icon' }, createIcon('search', 18)),
+              searchInput
+            ]),
+            el('button', {
+              type: 'button',
+              className: 'btn btn-primary btn-full desktop-new-btn',
+              onClick: startCreateEntry
+            }, [
+              createIcon('plus', 18),
+              el('span', { textContent: 'New entry' })
+            ])
+          ]),
+          el('div', { id: 'entry-list-wrap', className: 'entry-list-wrap' }),
+          el('footer', { className: 'sidebar-footer' }, [
+            el('button', {
+              type: 'button',
+              className: 'footer-action-btn footer-lock-btn',
+              onClick: function () {
+                lockVault('Vault locked.');
+              }
+            }, [
+              createIcon('lock', 16),
+              el('span', { textContent: 'Lock' })
+            ]),
+            el('button', {
+              type: 'button',
+              className: 'footer-action-btn',
+              onClick: exportBackup
+            }, [
+              createIcon('download', 16),
+              el('span', { textContent: 'Backup' })
+            ]),
+            el('button', {
+              type: 'button',
+              className: 'footer-action-btn',
+              onClick: function () {
+                openBackupImportDialog({ mode: 'merge' });
+              }
+            }, [
+              createIcon('upload', 16),
+              el('span', { textContent: 'Import' })
+            ]),
+            el('button', {
+              type: 'button',
+              className: 'footer-action-btn',
+              onClick: openChangeMasterPasswordDialog
+            }, [
+              createIcon('key', 16),
+              el('span', { textContent: 'Master password' })
+            ])
+          ])
+        ]);
+
+        var detailPane = el('main', { className: 'detail-pane' }, [
+          el('div', { id: 'mobile-detail-bar', className: 'mobile-detail-bar' }),
+          el('div', { id: 'status-strip-wrap', className: 'status-strip-wrap', hidden: true }),
+          el('div', { id: 'detail-scroll', className: 'detail-scroll' })
+        ]);
+
+        var fab = el('button', {
+          type: 'button',
+          className: 'mobile-fab',
+          'aria-label': 'New entry',
+          onClick: startCreateEntry
+        }, createIcon('plus', 24));
+
+        var workspace = el('div', {
+          id: 'vault-workspace',
+          className: 'workspace' + (state.mobileView === 'detail' ? ' is-mobile-detail' : '')
+        }, [sidebar, detailPane, fab]);
+
+        root.appendChild(workspace);
+        renderSidebarListOnly();
+        renderDetailPaneOnly();
+        updateSecurityStatusStrips();
+      }
+
+      function renderApp() {
+        var root = document.getElementById('app');
+        if (!root) return;
+        while (root.firstChild) root.removeChild(root.firstChild);
+
+        if (state.screen === 'unsupported') {
+          renderUnsupported(root);
+        } else if (state.screen === 'corrupted') {
+          renderCorrupted(root);
+        } else if (state.screen === 'first-run') {
+          renderFirstRun(root);
+        } else if (state.screen === 'unlock') {
+          renderUnlock(root);
+        } else if (state.screen === 'vault') {
+          renderVaultWorkspace(root);
+        }
+      }
+
+      /* ======================================================================
+       * DIALOGS
+       * ====================================================================== */
+      function getFocusableIn(container) {
+        return Array.prototype.slice.call(
+          container.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
+        );
+      }
+
+      function closeDialog(force) {
+        if (!activeDialog) return;
+        if (activeDialog.busy && !force) return;
+        var lastFocused = activeDialog.lastFocused;
+        var backdrop = activeDialog.backdrop;
+        document.removeEventListener('keydown', activeDialog.onKeyDown, true);
+        if (backdrop && backdrop.parentNode) {
+          backdrop.parentNode.removeChild(backdrop);
+        }
+        activeDialog = null;
+        if (lastFocused && typeof lastFocused.focus === 'function' && lastFocused.isConnected) {
+          lastFocused.focus();
+        }
+      }
+
+      function openDialog(opts) {
+        closeDialog(true);
+        var dialogRoot = document.getElementById('dialog-root');
+        if (!dialogRoot) return null;
+
+        var lastFocused = document.activeElement;
+        var titleId = 'dlg-title-' + Date.now();
+
+        var header = el('header', { className: 'dialog-header' }, [
+          el('div', { className: 'dialog-header-text' }, [
+            el('h2', { id: titleId, className: 't-headline', textContent: opts.title }),
+            opts.subtitle ? el('p', { className: 't-sm t-muted t-m0', textContent: opts.subtitle }) : null
+          ]),
+          el('button', {
+            type: 'button',
+            className: 'btn-icon',
+            'aria-label': 'Close dialog',
+            onClick: function () { closeDialog(false); }
+          }, createIcon('close', 18))
+        ]);
+
+        var dialogBox = el('div', {
+          className: 'dialog',
+          role: opts.role || 'dialog',
+          'aria-modal': 'true',
+          'aria-labelledby': titleId
+        }, [
+          header,
+          el('div', { className: 'dialog-body' }, opts.body),
+          opts.footer ? el('footer', { className: 'dialog-footer' }, opts.footer) : null
+        ]);
+
+        var backdrop = el('div', {
+          className: 'dialog-backdrop',
+          onClick: function (e) {
+            if (e.target === backdrop && !opts.disableBackdropClose) {
+              closeDialog(false);
+            }
+          }
+        }, dialogBox);
+
+        function onKeyDown(e) {
+          if (!activeDialog) return;
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            closeDialog(false);
+            return;
+          }
+          if (e.key === 'Tab') {
+            var focusables = getFocusableIn(dialogBox);
+            if (!focusables.length) return;
+            var first = focusables[0];
+            var last = focusables[focusables.length - 1];
+            if (e.shiftKey && document.activeElement === first) {
+              e.preventDefault();
+              last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+              e.preventDefault();
+              first.focus();
+            }
+          }
+        }
+
+        document.addEventListener('keydown', onKeyDown, true);
+        dialogRoot.appendChild(backdrop);
+
+        activeDialog = {
+          backdrop: backdrop,
+          lastFocused: lastFocused,
+          onKeyDown: onKeyDown,
+          busy: false
+        };
+
+        var targetFocus = opts.initialFocus || getFocusableIn(dialogBox)[0];
+        if (targetFocus && typeof targetFocus.focus === 'function') {
+          setTimeout(function () { targetFocus.focus(); }, 0);
+        }
+
+        return activeDialog;
+      }
+
+      function openDeleteDialog(entry) {
+        var cancelBtn = el('button', {
+          type: 'button',
+          className: 'btn btn-secondary',
+          onClick: function () { closeDialog(false); }
+        }, el('span', { textContent: 'Cancel' }));
+
+        var confirmBtn = el('button', {
+          type: 'button',
+          className: 'btn btn-destructive',
+          onClick: async function () {
+            if (!activeDialog || activeDialog.busy) return;
+            activeDialog.busy = true;
+            setButtonWorking(confirmBtn, true, 'Delete entry');
+            var prevEntries = state.entries;
+            try {
+              state.entries = state.entries.filter(function (item) {
+                return item.id !== entry.id;
+              });
+              await persistCurrentVault();
+              if (state.screen !== 'vault') return;
+              var remaining = getFilteredSortedEntries();
+              state.selectedId = remaining.length ? remaining[0].id : null;
+              state.mode = remaining.length ? 'detail' : 'empty';
+              state.revealedDetailPassword = false;
+              state.mobileView = 'list';
+              closeDialog(true);
+              syncWorkspaceMobileClass();
+              renderSidebarListOnly();
+              renderDetailPaneOnly();
+              showToast('Entry deleted.', 'success');
+            } catch (err) {
+              state.entries = prevEntries;
+              closeDialog(true);
+              showToast(err && err.message ? err.message : 'Unable to delete entry.', 'error');
+            }
+          }
+        }, el('span', { textContent: 'Delete entry' }));
+
+        var messageEl = el('p', { className: 't-muted t-m0' }, [
+          'This will permanently remove ',
+          el('strong', { className: 'text-strong', textContent: entry.name }),
+          ' from your vault. This action cannot be undone.'
+        ]);
+
+        openDialog({
+          role: 'alertdialog',
+          title: 'Delete entry?',
+          body: [messageEl],
+          footer: [cancelBtn, confirmBtn],
+          initialFocus: cancelBtn
+        });
+      }
+
+      function openResetCorruptedDialog() {
+        var cancelBtn = el('button', {
+          type: 'button',
+          className: 'btn btn-secondary',
+          onClick: function () { closeDialog(false); }
+        }, el('span', { textContent: 'Cancel' }));
+
+        var confirmBtn = el('button', {
+          type: 'button',
+          className: 'btn btn-destructive',
+          onClick: function () {
+            try {
+              localStorage.removeItem(STORAGE_KEY);
+            } catch (err) {
+              // ignore
+            }
+            closeDialog(true);
+            state.screen = 'first-run';
+            state.corruptedDetail = '';
+            renderApp();
+            showToast('Corrupted storage cleared.', 'info');
+          }
+        }, el('span', { textContent: 'Reset vault' }));
+
+        openDialog({
+          role: 'alertdialog',
+          title: 'Reset corrupted vault?',
+          body: [
+            el('p', {
+              className: 't-muted t-m0',
+              textContent: 'This permanently deletes the corrupted vault data stored in this browser so you can create a new vault.'
+            })
+          ],
+          footer: [cancelBtn, confirmBtn],
+          initialFocus: cancelBtn
+        });
+      }
+
+      function openChangeMasterPasswordDialog() {
+        var currField = createPasswordField({
+          id: 'chg-current-pw',
+          autocomplete: 'current-password',
+          placeholder: 'Current master password'
+        });
+        var nextField = createPasswordField({
+          id: 'chg-new-pw',
+          autocomplete: 'new-password',
+          placeholder: 'At least 10 characters'
+        });
+        var confField = createPasswordField({
+          id: 'chg-confirm-pw',
+          autocomplete: 'new-password',
+          placeholder: 'Re-enter new password'
+        });
+        var meter = createStrengthMeterElement('');
+        var errEl = el('div', { className: 'field-error', role: 'alert', hidden: true });
+
+        function clearErr() {
+          errEl.hidden = true;
+          currField.input.classList.remove('is-invalid');
+          nextField.input.classList.remove('is-invalid');
+          confField.input.classList.remove('is-invalid');
+        }
+
+        currField.input.addEventListener('input', clearErr);
+        nextField.input.addEventListener('input', function () {
+          meter.update(nextField.input.value);
+          clearErr();
+        });
+        confField.input.addEventListener('input', clearErr);
+
+        var cancelBtn = el('button', {
+          type: 'button',
+          className: 'btn btn-secondary',
+          onClick: function () { closeDialog(false); }
+        }, el('span', { textContent: 'Cancel' }));
+
+        var submitBtn = el('button', {
+          type: 'submit',
+          className: 'btn btn-primary'
+        }, el('span', { textContent: 'Update password' }));
+
+        var form = el('form', {
+          className: 'auth-form',
+          novalidate: true,
+          onSubmit: async function (e) {
+            e.preventDefault();
+            if (!activeDialog || activeDialog.busy) return;
+            var currentPw = currField.input.value;
+            var newPw = nextField.input.value;
+            var confirmPw = confField.input.value;
+
+            if (!currentPw) {
+              currField.input.classList.add('is-invalid');
+              showInlineError(errEl, 'Enter your current master password.');
+              currField.input.focus();
+              return;
+            }
+            if (newPw.length < MIN_MASTER_PASSWORD_LENGTH) {
+              nextField.input.classList.add('is-invalid');
+              showInlineError(errEl, 'New master password must be at least 10 characters.');
+              nextField.input.focus();
+              return;
+            }
+            if (newPw !== confirmPw) {
+              confField.input.classList.add('is-invalid');
+              showInlineError(errEl, 'New passwords do not match.');
+              confField.input.focus();
+              return;
+            }
+
+            var stored = readStoredVaultBlob();
+            if (stored.status !== 'ok') {
+              showInlineError(errEl, 'Stored vault is missing or corrupted.');
+              return;
+            }
+
+            activeDialog.busy = true;
+            cancelBtn.disabled = true;
+            setButtonWorking(submitBtn, true, 'Update password');
+            try {
+              // Verify current master password against stored ciphertext
+              try {
+                await decryptVaultBlob(stored.blob, currentPw);
+              } catch (authErr) {
+                currField.input.classList.add('is-invalid');
+                showInlineError(errEl, 'Current master password is incorrect.');
+                currField.input.select();
+                return;
+              }
+
+              // Re-derive with fresh random 16-byte salt and re-encrypt with fresh 12-byte IV
+              var newSalt = new Uint8Array(SALT_BYTES);
+              globalThis.crypto.getRandomValues(newSalt);
+              var newKey = await deriveAesKey(newPw, newSalt, PBKDF2_ITERATIONS);
+              var newBlob = await encryptVaultPayload(
+                newKey,
+                { entries: state.entries },
+                newSalt,
+                PBKDF2_ITERATIONS
+              );
+              writeStoredVaultBlob(newBlob);
+
+              if (state.screen !== 'vault') return;
+              if (state.saltBytes) state.saltBytes.fill(0);
+              state.masterKey = newKey;
+              state.saltBytes = newSalt;
+              state.iterations = PBKDF2_ITERATIONS;
+
+              currField.input.value = '';
+              nextField.input.value = '';
+              confField.input.value = '';
+              closeDialog(true);
+              showToast('Master password updated and vault re-encrypted.', 'success');
+            } catch (err) {
+              showInlineError(errEl, err && err.message ? err.message : 'Unable to update master password.');
+            } finally {
+              if (activeDialog) {
+                activeDialog.busy = false;
+              }
+              if (cancelBtn.isConnected) cancelBtn.disabled = false;
+              if (submitBtn.isConnected) setButtonWorking(submitBtn, false, 'Update password');
+            }
+          }
+        }, [
+          el('div', { className: 'field' }, [
+            el('label', { className: 'field-label', for: 'chg-current-pw', textContent: 'Current master password' }),
+            currField.wrap
+          ]),
+          el('div', { className: 'field' }, [
+            el('label', { className: 'field-label', for: 'chg-new-pw', textContent: 'New master password' }),
+            nextField.wrap
+          ]),
+          meter,
+          el('div', { className: 'field' }, [
+            el('label', { className: 'field-label', for: 'chg-confirm-pw', textContent: 'Confirm new master password' }),
+            confField.wrap
+          ]),
+          errEl,
+          el('div', { className: 'dialog-footer' }, [cancelBtn, submitBtn])
+        ]);
+
+        openDialog({
+          title: 'Change master password',
+          subtitle: 'Verifies your current password, generates a new salt, and re-encrypts your vault.',
+          body: [form],
+          initialFocus: currField.input,
+          disableBackdropClose: true
+        });
+      }
+
+      function openBackupImportDialog(opts) {
+        var mode = opts.mode === 'restore' ? 'restore' : 'merge';
+        var selectedFile = null;
+
+        var fileInput = el('input', {
+          type: 'file',
+          accept: '.vault,application/json,.json',
+          className: 'sr-only',
+          id: 'backup-file-input'
+        });
+
+        var fileNameEl = el('span', {
+          className: 'dropzone-name',
+          textContent: 'No .vault file selected'
+        });
+
+        var chooseBtn = el('button', {
+          type: 'button',
+          className: 'btn btn-link btn-sm',
+          onClick: function () { fileInput.click(); }
+        }, el('span', { textContent: 'Choose file' }));
+
+        var dropzone = el('div', { className: 'dropzone' }, [
+          fileInput,
+          fileNameEl,
+          chooseBtn
+        ]);
+
+        var pwField = createPasswordField({
+          id: 'backup-pw',
+          autocomplete: 'off',
+          placeholder: 'Enter backup password'
+        });
+        var errEl = el('div', { className: 'field-error', role: 'alert', hidden: true });
+
+        function setChosenFile(file) {
+          selectedFile = file || null;
+          errEl.hidden = true;
+          if (selectedFile) {
+            fileNameEl.textContent = selectedFile.name;
+            fileNameEl.classList.add('has-file');
+          } else {
+            fileNameEl.textContent = 'No .vault file selected';
+            fileNameEl.classList.remove('has-file');
+          }
+        }
+
+        fileInput.addEventListener('change', function () {
+          setChosenFile(fileInput.files && fileInput.files[0]);
+        });
+
+        dropzone.addEventListener('dragover', function (e) {
+          e.preventDefault();
+          dropzone.classList.add('is-dragover');
+        });
+        dropzone.addEventListener('dragleave', function () {
+          dropzone.classList.remove('is-dragover');
+        });
+        dropzone.addEventListener('drop', function (e) {
+          e.preventDefault();
+          dropzone.classList.remove('is-dragover');
+          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+            setChosenFile(e.dataTransfer.files[0]);
+          }
+        });
+
+        pwField.input.addEventListener('input', function () {
+          errEl.hidden = true;
+          pwField.input.classList.remove('is-invalid');
+        });
+
+        var cancelBtn = el('button', {
+          type: 'button',
+          className: 'btn btn-secondary',
+          onClick: function () { closeDialog(false); }
+        }, el('span', { textContent: 'Cancel' }));
+
+        var submitLabel = mode === 'restore' ? 'Restore vault' : 'Import & merge';
+        var submitBtn = el('button', {
+          type: 'submit',
+          className: 'btn btn-primary'
+        }, el('span', { textContent: submitLabel }));
+
+        var form = el('form', {
+          className: 'auth-form',
+          novalidate: true,
+          onSubmit: async function (e) {
+            e.preventDefault();
+            if (!activeDialog || activeDialog.busy) return;
+            if (!selectedFile) {
+              showInlineError(errEl, 'Choose a .vault backup file first.');
+              chooseBtn.focus();
+              return;
+            }
+            var password = pwField.input.value;
+            if (!password) {
+              pwField.input.classList.add('is-invalid');
+              showInlineError(errEl, 'Enter the backup password.');
+              pwField.input.focus();
+              return;
+            }
+
+            activeDialog.busy = true;
+            cancelBtn.disabled = true;
+            setButtonWorking(submitBtn, true, submitLabel);
+            try {
+              var fileText = await selectedFile.text();
+              if (mode === 'restore') {
+                var count = await restoreBackupFromText(fileText, password);
+                pwField.input.value = '';
+                closeDialog(true);
+                renderApp();
+                showToast('Restored ' + count + (count === 1 ? ' entry.' : ' entries.'), 'success');
+              } else {
+                var summary = await importAndMergeBackupText(fileText, password);
+                pwField.input.value = '';
+                closeDialog(true);
+                renderSidebarListOnly();
+                renderDetailPaneOnly();
+                showToast(
+                  'Imported ' + summary.added + (summary.added === 1 ? ' entry' : ' entries') +
+                  (summary.skipped ? ' (' + summary.skipped + ' duplicate' + (summary.skipped === 1 ? '' : 's') + ' skipped).' : '.'),
+                  'success'
+                );
+              }
+            } catch (err) {
+              pwField.input.classList.add('is-invalid');
+              showInlineError(errEl, err && err.message ? err.message : 'Unable to import backup.');
+            } finally {
+              if (activeDialog) {
+                activeDialog.busy = false;
+              }
+              if (cancelBtn.isConnected) cancelBtn.disabled = false;
+              if (submitBtn.isConnected) setButtonWorking(submitBtn, false, submitLabel);
+            }
+          }
+        }, [
+          el('div', { className: 'field' }, [
+            el('span', { className: 'field-label', textContent: 'Backup file (.vault)' }),
+            dropzone
+          ]),
+          el('div', { className: 'field' }, [
+            el('label', { className: 'field-label', for: 'backup-pw', textContent: 'Backup password' }),
+            pwField.wrap
+          ]),
+          errEl,
+          el('div', { className: 'dialog-footer' }, [cancelBtn, submitBtn])
+        ]);
+
+        openDialog({
+          title: mode === 'restore' ? 'Restore from backup' : 'Import backup',
+          subtitle: mode === 'restore'
+            ? 'Select a .vault backup file and enter its password to restore your vault.'
+            : 'Select a .vault backup file and enter its password. Matching entry IDs are skipped.',
+          body: [form],
+          initialFocus: chooseBtn,
+          disableBackdropClose: true
+        });
+      }
+
+      /* ======================================================================
+       * BACKUP
+       * ====================================================================== */
+      function parseBackupText(rawText) {
+        var parsed;
+        try {
+          parsed = JSON.parse(rawText);
+        } catch (err) {
+          throw new Error('Invalid backup file: not valid JSON.');
+        }
+        try {
+          validateEncryptedBlob(parsed);
+        } catch (err) {
+          throw new Error('Invalid or unsupported .vault backup format.');
+        }
+        return {
+          version: parsed.version,
+          iterations: parsed.iterations,
+          salt: parsed.salt,
+          iv: parsed.iv,
+          ciphertext: parsed.ciphertext
+        };
+      }
+
+      async function exportBackup() {
+        try {
+          // Ensure storage reflects current in-memory state cleanly
+          var blob = await persistCurrentVault();
+          var fileData = new Blob([JSON.stringify(blob, null, 2)], { type: 'application/json' });
+          var url = URL.createObjectURL(fileData);
+          var filename = 'vault-backup-' + formatTodayIso() + '.vault';
+          var link = el('a', { href: url, download: filename });
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(function () {
+            URL.revokeObjectURL(url);
+          }, 1500);
+          showToast('Encrypted backup downloaded (' + filename + ').', 'success');
+        } catch (err) {
+          showToast(err && err.message ? err.message : 'Unable to export backup.', 'error');
+        }
+      }
+
+      async function importAndMergeBackupText(rawText, backupPassword) {
+        var backupBlob = parseBackupText(rawText);
+        var decrypted;
+        try {
+          decrypted = await decryptVaultBlob(backupBlob, backupPassword);
+        } catch (err) {
+          throw new Error('Unable to decrypt backup file. Check the backup password and file integrity.');
+        }
+
+        var existingIds = Object.create(null);
+        for (var i = 0; i < state.entries.length; i++) {
+          existingIds[state.entries[i].id] = true;
+        }
+
+        var added = 0;
+        var skipped = 0;
+        var merged = state.entries.slice();
+
+        for (var j = 0; j < decrypted.entries.length; j++) {
+          var item = decrypted.entries[j];
+          if (existingIds[item.id]) {
+            skipped++;
+          } else {
+            existingIds[item.id] = true;
+            merged.push(item);
+            added++;
+          }
+        }
+
+        var prevEntries = state.entries;
+        try {
+          if (added > 0) {
+            state.entries = merged;
+            await persistCurrentVault();
+            if (!state.selectedId && state.entries.length > 0) {
+              var sorted = getFilteredSortedEntries();
+              state.selectedId = sorted[0].id;
+              state.mode = 'detail';
+            }
+          }
+        } catch (err) {
+          state.entries = prevEntries;
+          throw err;
+        } finally {
+          // Wipe temporary decrypted backup structures
+          for (var k = 0; k < decrypted.entries.length; k++) {
+            var tmp = decrypted.entries[k];
+            tmp.password = '';
+            tmp.notes = '';
+            tmp.username = '';
+          }
+          decrypted.saltBytes.fill(0);
+          decrypted.key = null;
+        }
+
+        return { added: added, skipped: skipped };
+      }
+
+      async function restoreBackupFromText(rawText, backupPassword) {
+        var backupBlob = parseBackupText(rawText);
+        var decrypted;
+        try {
+          decrypted = await decryptVaultBlob(backupBlob, backupPassword);
+        } catch (err) {
+          throw new Error('Unable to decrypt backup file. Check the backup password and file integrity.');
+        }
+
+        // Re-encrypt with fresh salt & IV for this browser storage
+        var freshSalt = new Uint8Array(SALT_BYTES);
+        globalThis.crypto.getRandomValues(freshSalt);
+        var freshKey = await deriveAesKey(backupPassword, freshSalt, PBKDF2_ITERATIONS);
+        var freshBlob = await encryptVaultPayload(
+          freshKey,
+          { entries: decrypted.entries },
+          freshSalt,
+          PBKDF2_ITERATIONS
+        );
+        writeStoredVaultBlob(freshBlob);
+
+        decrypted.saltBytes.fill(0);
+        decrypted.key = null;
+
+        state.masterKey = freshKey;
+        state.saltBytes = freshSalt;
+        state.iterations = PBKDF2_ITERATIONS;
+        state.entries = decrypted.entries;
+        var sorted = getFilteredSortedEntries();
+        state.selectedId = sorted.length ? sorted[0].id : null;
+        state.mode = sorted.length ? 'detail' : 'empty';
+        state.mobileView = 'list';
+        state.unlockNotice = '';
+        state.corruptedDetail = '';
+        state.screen = 'vault';
+        startSecurityTimers();
+        return state.entries.length;
+      }
+
+      /* ======================================================================
+       * BOOTSTRAP & LIFECYCLE EVENTS
+       * ====================================================================== */
+      function initApp() {
+        if (!checkCryptoSupport()) {
+          state.screen = 'unsupported';
+          renderApp();
+          return;
+        }
+
+        var stored = readStoredVaultBlob();
+        if (stored.status === 'empty') {
+          state.screen = 'first-run';
+        } else if (stored.status === 'ok') {
+          state.screen = 'unlock';
+        } else {
+          state.screen = 'corrupted';
+          state.corruptedDetail = stored.error;
+        }
+
+        var activityEvents = ['pointerdown', 'keydown', 'input', 'scroll', 'touchstart'];
+        for (var i = 0; i < activityEvents.length; i++) {
+          document.addEventListener(activityEvents[i], recordUserActivity, { passive: true });
+        }
+
+        document.addEventListener('visibilitychange', function () {
+          if (document.hidden) {
+            if (state.screen === 'vault') {
+              state.hiddenSince = Date.now();
+              if (timers.hiddenLock) clearTimeout(timers.hiddenLock);
+              timers.hiddenLock = setTimeout(function () {
+                if (document.hidden && state.screen === 'vault') {
+                  lockVault('Auto-locked shortly after the tab was hidden.');
+                }
+              }, HIDDEN_LOCK_MS);
+            }
+          } else {
+            if (timers.hiddenLock) {
+              clearTimeout(timers.hiddenLock);
+              timers.hiddenLock = null;
+            }
+            if (state.screen === 'vault') {
+              var now = Date.now();
+              var hiddenElapsed = state.hiddenSince ? (now - state.hiddenSince) : 0;
+              var idleElapsed = now - state.lastActivityAt;
+              state.hiddenSince = 0;
+              if (hiddenElapsed >= HIDDEN_LOCK_MS) {
+                lockVault('Auto-locked shortly after the tab was hidden.');
+                return;
+              }
+              if (idleElapsed >= IDLE_LOCK_MS) {
+                lockVault('Auto-locked after 5 minutes of inactivity.');
+                return;
+              }
+            }
+            if (state.pendingClipboardClear) {
+              tryClearClipboard();
+            }
+          }
+        });
+
+        window.addEventListener('focus', function () {
+          if (state.pendingClipboardClear) {
+            tryClearClipboard();
+          }
+        });
+
+        window.addEventListener('beforeunload', function () {
+          wipeSensitiveMemory();
+        });
+
+        renderApp();
+      }
+
+      if (typeof document !== 'undefined') {
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+          initApp();
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
